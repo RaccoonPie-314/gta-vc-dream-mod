@@ -51,6 +51,8 @@ cp "$HERE/README.md" "$HERE/CHANGELOG.md" "$HERE/vc-mods.patch" "$stage/$name/" 
 if $public; then
 	# the mod's own assets travel; the game data does not
 	cp -R "$GAME/mods" "$stage/$name/mods"
+	# billie-jean is a local pack derived from Rockstar station audio
+	rm -rf "$stage/$name/mods/billie-jean"
 else
 	[ -d "$GAME/data" ] || { echo "no game data in $GAME - set GAME_DIR" >&2; exit 1; }
 	for entry in "$GAME"/*; do

@@ -22,6 +22,7 @@ if $public; then
 	rm -rf "$stage/VC/reVC.app/Contents/Resources/gamefiles"
 	rm -f "$stage/VC/gta-vc.exe" "$stage/VC/Mss32.dll"
 	rm -rf "$stage/VC/reVC-settings"
+	rm -rf "$stage/VC/mods/billie-jean"	# local pack derived from Rockstar station audio
 	find "$stage/VC" -maxdepth 1 -type d -name data -o -maxdepth 1 -type d -name models | xargs rm -rf
 else
 	rm -f "$stage/VC/gta-vc.exe"			# the i386 port never runs on arm64 anyway

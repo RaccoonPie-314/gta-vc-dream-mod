@@ -5,6 +5,16 @@ All the work sits on branch `vcmods` in the reVC checkout, ahead of the upstream
 generated from `git diff miami..vcmods` by `scripts/sync.sh`. Don't hand-edit the
 patch; regenerate it.
 
+## Shipped — 2026-11-26, `1fc71479`
+
+### Accumulated gameplay update
+
+- Empire businesses sell racket upgrades, run player-triggered attacks, let rival crews take and hold sites, and place rival gunmen outside owned doors.
+- First-person camera updates, gang hunt and convoy behavior, per-gang street weapons, JOIN GANG, street wars, medic revive, JP Vercetti, pursuit support and vehicle animation preservation.
+- The NPC spawner no longer counts its own eight references. It refuses only when the engine ped pool has eight or fewer free slots, and says so in game and in the log.
+- Autodrive, chase, NPC combat, riding, audio, streaming, panel and reset fixes, with harness coverage across 67 scripts and 615 tests.
+- Verified in live play; a fresh Release build completed successfully.
+
 ## Shipped — 2026-11-18, `6157e4c5`
 
 ### FOLLOW ANIMS and FOLLOW SAFE

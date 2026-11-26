@@ -34,17 +34,23 @@ section elsewhere.
 
 - [ ] `AUTO DRIVE` `[SAFE]`: routes to the map marker, brakes to a stop and turns
   itself off; without a marker it cruises like traffic; taking the wheel cancels
-  on that frame.
-  `docs/handoff/2026-11-15-autodrive-speedlimit.md`
+  on that frame. While cruising the tail lamps stay off, and at a red light the
+  car waits on the handbrake with no brake lamps.
+  `docs/handoff/2026-11-19-autodrive-cycle-speedlimit.md`
 - [ ] `AUTO DRIVE` `[AGGRESSIVE]`: pulls away at 40, weaves around traffic, runs
-  reds, brakes when a car ahead closes the gap, and still stops at the marker.
-  `docs/handoff/2026-11-16-autodrive-crew-pace.md`
+  reds, keeps the fast pace behind a slower car instead of queueing, and still
+  stops at the marker.
+  `docs/handoff/2026-11-19-autodrive-cycle-speedlimit.md`
+- [ ] `AUTO DRIVE` key ring: each press walks `[OFF]` → `[SAFE]` →
+  `[AGGRESSIVE]` → `[OFF]`, the aggressive stop changing the style live and the
+  last press handing the wheel back with `auto drive off`.
+  `docs/handoff/2026-11-19-autodrive-cycle-speedlimit.md`
 - [ ] `CREW AGGRESSIVE` with `RIDE TO`: fast and weaving but brakes when boxed in,
   and a wedged crew car backs out after a moment instead of sitting forever.
   `docs/handoff/2026-11-16-autodrive-crew-pace.md`
-- [ ] `SPEED LIMIT` feel: the cap cuts the throttle at traffic pace with no brake
-  lamps, and only a real overshoot brakes.
-  `docs/handoff/2026-11-15-autodrive-speedlimit.md`
+- [ ] `SPEED LIMIT` feel: above traffic pace the throttle is cut and the car
+  coasts down; the brake pedal is never touched, so the tail lamps stay off.
+  `docs/handoff/2026-11-19-autodrive-cycle-speedlimit.md`
 - [ ] Cockpit view on replaced models: the camera clears the dash and roof, the
   driver's head stays out of the frame edge, bikes and boats read right, and the
   camera-key exit feels right.
@@ -99,6 +105,11 @@ section elsewhere.
 
 ## World
 
+- [ ] `GANGS` page: each gang's `[DEFAULT]`, `[RANDOM]` and a custom weapon in
+  play — random gives mixed guns and never a sniper, heavy or thrown weapon,
+  custom arms every new street spawn (on foot and in gang cars) with the pick,
+  mission gang peds keep their own weapons, and the setting survives a restart.
+  `docs/handoff/2026-11-22-gang-weapons.md`
 - [ ] The seat camera lock on a bench.
 - [ ] Sitting on the Miami apartment bench after an NPC was killed on it, and after
   a corpse was left there.

@@ -83,6 +83,10 @@ path, which needs a code change and a build.
 
 ## Next
 
+- 2026-11-19 follow-up: the current Steam classic build (app 12240, build 44500)
+  ships the licence-scrubbed Flash FM — "Billie Jean" is absent, verified
+  in-game. See `docs/handoff/2026-11-19-flash-fm-billie-jean.md`.
+
 1. Launch and check the radio now that Music Volume loads at 65. If it is
    still too quiet at the menu maximum, add a radio-only gain boost in
    `sampman_oal.cpp` and rebuild.

@@ -3,6 +3,21 @@
 Built against [https://github.com/mrxenginner/reVC](https://github.com/mrxenginner/reVC), branch `miami`, commit `a26fff4`.
 Mod commits on top of it:
 
+    1fc71479 Ship the accumulated gameplay updates
+    1bba5b6f Stand the attack crew off the marker and keep them hunting
+    54f91a22 Let rivals take a racket and let the player take it back
+    949719db Sell racket upgrades at the counter
+    3c3059ff Answer the empire key when there is nothing to do
+    47d2df51 Offset the empire marker off the story marker and stop re-arming the help line
+    bdcd13da Require a picked racket before the empire buys
+    c6725275 Run the empire loop at the door: marker, buy, collect, pay day
+    dc0a406f Give the empire its panel page, key slot and debug actions
+    cd8e9b96 Read empire ownership from the story blips and persist it in the ini
+    b5377067 Add the empire business tables and economy
+    3ffb18c1 Let the NPC-mode body panic and flee when it catches fire
+    b0165f0c Let the NPC-mode body bark when it aims
+    a4476645 Let the NPC-mode body step aside from a car bearing down
+    c70189ac Add the NPC FIRE switch, wired to nothing yet
     6157e4c5 Ship follow anims and follow safety, the health key and the army side
     de225b9c Ship the NPC spawner, the BECOME NPC suspend table and panel housekeeping
     bfc0d4d0 Add autodrive, the speed limit and per-feature key slots
@@ -56,9 +71,9 @@ Usage record for the build of this folder:
 
     System:   macOS arm64
     Operator: RaccoonPie-314
-    Date:     2026-11-18T01:34:00Z
+    Date:     2026-11-26T04:54:19Z
     Target:   https://github.com/mrxenginner/reVC
-    Hash:     47196fd6b2daeef0f208596197908288b5e4a78db6be2315e8e7ea1498670ae7
+    Hash:     d865523be6d1548ef9bd5c2dc58b7e5807fcf222de315c906377c73d217a85e9
 
 ## Rebuilding
 

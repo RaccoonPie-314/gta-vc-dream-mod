@@ -14,6 +14,7 @@ If a change cannot follow a rule, the change is the thing that moves.
 | Mod feature | `src/extras/vcmod<feature>.{cpp,h}` | One feature's flag, state, logic, predicates | Panel rendering, ini parsing, another feature's state |
 | Config and UI | `vcmodpanel*`, `vcmodkeys.*`, `vcmoddiag.*` | Row registry, panel drawing, key capture, probe gate | Owning a feature's runtime state |
 | Assets | `mods/<name>/`, `mods.ini` | Data, overlays, per-mod files | Code paths, hardcoded machine paths |
+| Streams | `mods/<name>/AUDIO/<station>.ADF` | Overridden streamed audio (XOR `0x22`-encoded MP3), via `CFileMgr::FindModFile` in `CStream::Open` (build 741) | Anything distributed publicly — derive only from the buyer's own local game copy |
 | Harness | `utils/test_vc_<feature>.py` | Extraction, stubs, behavior checks | Shipping code |
 
 Dependency direction is one-way: engine → mod predicates, and UI → feature
