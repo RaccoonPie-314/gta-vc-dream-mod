@@ -17,6 +17,17 @@ patch; regenerate it.
   SkyGFX default-pipe hooks): `scripts/sync.sh` appends the submodule diff with
   `vendor/librw/` prefixes instead of a gitlink bump, so a fresh bootstrap builds.
 
+### Spawned gang target hold and NPC-mode player idles
+
+- In BECOME NPC with a CALL GANG formation out, the men keep Tommy's target through his
+  aim pauses now: the stock follower update used to drop their kill for a go-to-leader
+  order in every state except firing, and their own threat scan swung it back. Linked
+  members are held on the leader's live target (a refreshed 2 s objective-timer hold);
+  a member's own different fight, chats and kin are untouched.
+- Tommy's own player idle gestures (`ASSOCGRP_PLAYER_IDLE`) no longer play while BECOME
+  NPC owns the body — the ped wait states own his gestures there — and one already
+  playing when the mode takes over is turned out. Normal play is stock.
+
 ## Shipped — 2026-11-26, `1fc71479`
 
 ### Accumulated gameplay update

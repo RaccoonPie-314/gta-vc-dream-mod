@@ -13873,10 +13873,10 @@ index 00000000..8d8af58b
 \ No newline at end of file
 diff --git a/src/extras/vcmodganggroup.cpp b/src/extras/vcmodganggroup.cpp
 new file mode 100644
-index 00000000..2a89143a
+index 00000000..83b85e20
 --- /dev/null
 +++ b/src/extras/vcmodganggroup.cpp
-@@ -0,0 +1,1230 @@
+@@ -0,0 +1,1304 @@
 +#include "common.h"
 +
 +#include <stdio.h>
@@ -14373,6 +14373,76 @@ index 00000000..2a89143a
 +	player->SetObjective(OBJECTIVE_FOLLOW_CHAR_IN_FORMATION, pVCModGangGroupLeader);
 +	player->SetFormation(FORMATION_REAR);
 +	player->SetLeader(pVCModGangGroupLeader);
++}
++
++// while the leader targets a man (his on-foot kill, in the aim pause and the
++// burst alike), a formed member keeps that kill order. The engine's follower
++// update drops a member's kill for a go-to-leader order in every leader state
++// except PED_ATTACK, and the member's own threat scan then takes the kill
++// back, so in the pauses between the leader's bursts the man's head swings
++// between the target and the leader shot after shot. The stock gate that
++// holds a follower's copy is the leader's objective timer (a stock gang
++// man's kill, taken from ReactToAttack, carries 20000 ms); the gang-profile
++// player's kill orders carry none, because his own fight must not expire on
++// that timer, so the group's hold is refreshed here instead for as long as
++// he targets. A member already fighting a different live man keeps his own
++// fight, as a stock follower does, and a chat, a car, a flee or a state the
++// engine is not driving is never touched
++#define VCMOD_GANG_GROUP_TARGET_HOLD	2000
++
++static CPed *
++VCModGangGroupLeaderTarget(CPed *leader)
++{
++	if (leader == nil || leader->DyingOrDead()
++		|| (leader->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT
++			&& leader->m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS))
++		return nil;
++	CPed *target = leader->m_pedInObjective;
++	if (target == nil || target == leader || target->DyingOrDead()
++		|| VCModGangGroupOwnsPed(target) || target->IsPlayer()
++		|| VCModGangSameGang(leader, target))
++		return nil;
++	return target;
++}
++
++static void
++VCModGangGroupHoldLeaderTarget(CPlayerPed *player)
++{
++	CPed *leader;
++	if (bVCModGangGroupPlayerLeads)
++		leader = player;
++	else if (!bVCModGangGroupHasLeader || pVCModGangGroupLeader == nil)
++		return;
++	else
++		leader = pVCModGangGroupLeader;
++	CPed *target = VCModGangGroupLeaderTarget(leader);
++	if (target == nil)
++		return;
++	uint32 now = CTimer::GetTimeInMilliseconds();
++	for (int32 i = 0; i < VCMOD_GANG_GROUP_MAX; i++) {
++		CPed *member = apVCModGangGroup[i];
++		if (member == nil || member == leader || member == target
++			|| !(nVCModGangGroupLinked & (1 << i)))
++			continue;
++		if (member->DyingOrDead() || member->bInVehicle || !member->IsPedInControl()
++			|| member->m_nPedState == PED_CHAT
++			|| member->m_nPedState == PED_FLEE_ENTITY || member->m_nPedState == PED_FLEE_POS)
++			continue;
++		bool killOrder = member->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT
++			|| member->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS;
++		if (killOrder && member->m_pedInObjective == target) {
++			// already on the leader's man: only the hold is refreshed
++		} else if (killOrder && member->m_pedInObjective != nil
++			&& !member->m_pedInObjective->DyingOrDead()) {
++			continue;	// his own live fight, as a stock follower keeps it
++		} else {
++			member->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, target);
++			if (member->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT
++				|| member->m_pedInObjective != target)
++				continue;	// refused (a flee gate, an attached body): not ours to force
++		}
++		member->m_objectiveTimer = now + VCMOD_GANG_GROUP_TARGET_HOLD;
++	}
 +}
 +
 +// 0 not a candidate, 1 a member of a kin pair, 2 the stock unpaired middle
@@ -15006,6 +15076,10 @@ index 00000000..2a89143a
 +		}
 +		return;
 +	}
++	// a leader who is targeting a man holds his formed members on that man
++	// (see VCModGangGroupHoldLeaderTarget); it runs before the kin probe so a
++	// member the hold had to re-issue is named by the probe in the same frame
++	VCModGangGroupHoldLeaderTarget(player);
 +	// temporary probe (DIAGNOSTICS): a member whose kill objective points at kin
 +	// is the infighting fault, named before the fight starts
 +	{
@@ -19219,10 +19293,10 @@ index 00000000..4f6bb319
 \ No newline at end of file
 diff --git a/src/extras/vcmodnpc.cpp b/src/extras/vcmodnpc.cpp
 new file mode 100644
-index 00000000..54200970
+index 00000000..62e13c55
 --- /dev/null
 +++ b/src/extras/vcmodnpc.cpp
-@@ -0,0 +1,1017 @@
+@@ -0,0 +1,1039 @@
 +#include "common.h"
 +
 +#include <string.h>
@@ -19240,6 +19314,7 @@ index 00000000..54200970
 +#include "vcmodkeys.h"
 +#include "vcmodhud.h"
 +
++#include "AnimBlendAssociation.h"
 +#include "DMAudio.h"
 +#include "General.h"
 +#include "ModelIndices.h"
@@ -19251,6 +19326,7 @@ index 00000000..54200970
 +#include "PedType.h"
 +#include "PlayerInfo.h"
 +#include "PlayerPed.h"
++#include "RpAnimBlend.h"
 +#include "Timer.h"
 +#include "Wanted.h"
 +#include "Weapon.h"
@@ -19295,6 +19371,26 @@ index 00000000..54200970
 +		return;
 +	ped->bBodyPartJustCameOff = false;
 +	ped->m_bodyPartBleeding = -1;
++}
++
++// Tommy's own idle gestures (the ASSOCGRP_PLAYER_IDLE pool PlayIdleAnimations
++// blends after 30 s without input) spill through the ped's wait poses while
++// the mode owns the body: a ped answers its blocked and tired waits with the
++// engine's own wait states, never with the player's idle set. While the mode
++// runs, turn any player idle already playing out the way the stock cleanup
++// does (blendDelta -8) and start no new ones. Only the player group is
++// faded: the STD scratch the same table can blend is an anim a ped wait
++// plays too, indistinguishable there, and the ped's own keeps running.
++bool
++VCModNpcPlayerIdleTick(CPlayerPed *player)
++{
++	if (!bVCModNpcMode)
++		return false;
++	for (CAnimBlendAssociation *assoc = RpAnimBlendClumpGetFirstAssociation(player->GetClump());
++		 assoc; assoc = RpAnimBlendGetNextAssociation(assoc))
++		if ((assoc->flags & ASSOC_IDLE) && assoc->groupId == ASSOCGRP_PLAYER_IDLE)
++			assoc->blendDelta = -8.0f;
++	return true;
 +}
 +
 +// the manual NPC command: edge detection for the toggle-off, and a retry gap so
@@ -20242,10 +20338,10 @@ index 00000000..54200970
 +
 diff --git a/src/extras/vcmodnpc.h b/src/extras/vcmodnpc.h
 new file mode 100644
-index 00000000..4aadb9aa
+index 00000000..142b48f6
 --- /dev/null
 +++ b/src/extras/vcmodnpc.h
-@@ -0,0 +1,116 @@
+@@ -0,0 +1,120 @@
 +#ifndef VCMODNPC_H
 +#define VCMODNPC_H
 +
@@ -20339,6 +20435,10 @@ index 00000000..4aadb9aa
 +// respawn keeps the same ped, so the limb the wound path took off him has to be
 +// cleared with the death state or the head stays scaled to zero
 +void VCModNpcPedWoundsRespawn(CPed *ped);
++// the stock player idle pool (Tommy's own ASSOCGRP_PLAYER_IDLE gestures) is
++// suppressed while the mode owns the body: true when the call is handled
++// here (a running player idle is turned out), false in normal play
++bool VCModNpcPlayerIdleTick(CPlayerPed *player);
 +// per frame: drives the chosen profile and the toggle-off hand-back
 +void VCModUpdateNpcMode(CPlayerPed *player, CPad *pad);
 +// BECOME NPC holds back the switches and commands that fight it (STREET IDLE,
@@ -35159,7 +35259,7 @@ index dcd4c717..84a4f8cf 100644
  
  void
 diff --git a/src/peds/PlayerPed.cpp b/src/peds/PlayerPed.cpp
-index cd8da425..58131c2d 100644
+index cd8da425..0e85f475 100644
 --- a/src/peds/PlayerPed.cpp
 +++ b/src/peds/PlayerPed.cpp
 @@ -1,5 +1,7 @@
@@ -36106,6 +36206,18 @@ index cd8da425..58131c2d 100644
  
  	if (m_vecMoveSpeed.Magnitude2D() < 0.1f) {
  		if (m_nSpeedTimer) {
+@@ -1993,6 +2438,11 @@ CPlayerPed::PlayIdleAnimations(CPad *padUsed)
+ 	if (TheCamera.m_WideScreenOn || bIsDucking)
+ 		return;
+ 
++	// BECOME NPC: the player idle pool is Tommy's own; the ped body takes its
++	// gestures from the wait states instead
++	if (VCModNpcPlayerIdleTick(this))
++		return;
++
+ 	struct animAndGroup {
+ 		AnimationId animId;
+ 		AssocGroupId groupId;
 diff --git a/src/peds/Population.cpp b/src/peds/Population.cpp
 index 495cad16..5f4f86b1 100644
 --- a/src/peds/Population.cpp
@@ -53866,10 +53978,10 @@ index 00000000..8e4cf86d
 \ No newline at end of file
 diff --git a/utils/test_vc_ganggroup.py b/utils/test_vc_ganggroup.py
 new file mode 100644
-index 00000000..5c0f86cb
+index 00000000..652d78ca
 --- /dev/null
 +++ b/utils/test_vc_ganggroup.py
-@@ -0,0 +1,1461 @@
+@@ -0,0 +1,1675 @@
 +#!/usr/bin/env python3
 +"""CALL GANG: the stock group shape, the gate, the tracking hand-back, the
 +formation link and the kin circle join, extracted from the mod source and
@@ -55327,6 +55439,220 @@ index 00000000..5c0f86cb
 +        self.assertIn("OBJECTIVE_FOLLOW_CHAR_IN_FORMATION", following)
 +        self.assertIn("OBJECTIVE_GOTO_CHAR_ON_FOOT", following)
 +        self.assertIn("player->m_leader == pVCModGangGroupLeader", following)
++
++
++TARGET_STUBS = r'''
++#include <cstdio>
++#include <cstdint>
++#define nil NULL
++typedef int8_t int8;
++typedef uint8_t uint8;
++typedef int16_t int16;
++typedef int32_t int32;
++typedef uint32_t uint32;
++#define VCMOD_GANG_GROUP_MAX 6
++#define VCMOD_GANG_GROUP_TARGET_HOLD 2000
++enum { PED_NONE, PED_IDLE, PED_WANDER_PATH, PED_CHAT, PED_ATTACK, PED_AIM_GUN,
++       PED_FLEE_ENTITY, PED_FLEE_POS };
++enum { OBJECTIVE_NONE, OBJECTIVE_FOLLOW_CHAR_IN_FORMATION, OBJECTIVE_GOTO_CHAR_ON_FOOT,
++       OBJECTIVE_KILL_CHAR_ON_FOOT, OBJECTIVE_KILL_CHAR_ANY_MEANS };
++static uint32 g_now = 10000;
++struct CTimer { static uint32 GetTimeInMilliseconds(void) { return g_now; } };
++struct CEntity {
++    void CleanUpOldReference(CEntity**) {}
++    void RegisterReference(CEntity**) {}
++    bool IsPed(void) { return true; }
++};
++struct CPed : CEntity {
++    int m_nPedState, m_objective;
++    CPed *m_pedInObjective;
++    uint32 m_objectiveTimer;
++    bool bInVehicle, dead, inControl, isPlayer;
++    int setObjectiveCalls;
++    CPed() : m_nPedState(PED_IDLE), m_objective(OBJECTIVE_NONE), m_pedInObjective(nil),
++             m_objectiveTimer(0), bInVehicle(false), dead(false), inControl(true),
++             isPlayer(false), setObjectiveCalls(0) {}
++    bool DyingOrDead(void) { return dead; }
++    bool IsPedInControl(void) { return inControl; }
++    bool IsPlayer(void) { return isPlayer; }
++    void SetObjective(int obj, CEntity *e) {
++        // the engine's order (PedAI.cpp:260,298): the timer resets, the man is held
++        setObjectiveCalls++;
++        m_objective = obj;
++        m_pedInObjective = (CPed*)e;
++        m_objectiveTimer = 0;
++    }
++};
++typedef CPed CPlayerPed;
++static bool g_sameGang = false;
++bool VCModGangSameGang(CPed*, CPed*) { return g_sameGang; }
++static CPed *apVCModGangGroup[VCMOD_GANG_GROUP_MAX];
++static uint8 nVCModGangGroupLinked;
++static bool bVCModGangGroupPlayerLeads = true;
++static CPed *pVCModGangGroupLeader;
++static bool bVCModGangGroupHasLeader = false;
++'''
++
++LEADER_TARGET = "static CPed *\nVCModGangGroupLeaderTarget"
++HOLD_TARGET = "static void\nVCModGangGroupHoldLeaderTarget"
++UPDATE_GROUP = "void\nVCModGangGroupUpdate(CPlayerPed *player, CPad *pad)"
++
++
++def target_src():
++    return (TARGET_STUBS + braced(GROUP, OWNSPED) + "\n"
++            + braced(GROUP, LEADER_TARGET) + "\n" + braced(GROUP, HOLD_TARGET) + "\n")
++
++
++class LeaderTargetHoldTests(unittest.TestCase):
++    def test_the_aim_pause_keeps_the_member_on_the_leaders_man(self):
++        # the leader targets but is not in PED_ATTACK (the pause between
++        # bursts): the member's kill must be issued once and then only held,
++        # so the follower update cannot drop it for a go-to-leader order
++        run_cpp(target_src() + r'''
++int main(void) {
++    CPlayerPed tommy;
++    CPed member, rival;
++    tommy.isPlayer = true;
++    tommy.m_nPedState = PED_AIM_GUN;
++    tommy.m_objective = OBJECTIVE_KILL_CHAR_ON_FOOT;
++    tommy.m_pedInObjective = &rival;
++    member.m_objective = OBJECTIVE_GOTO_CHAR_ON_FOOT;   // a dropped kill reads as this
++    apVCModGangGroup[0] = &member;
++    nVCModGangGroupLinked = 1 << 0;
++    g_now = 10000;
++    VCModGangGroupHoldLeaderTarget(&tommy);
++    if (member.setObjectiveCalls != 1) return 1;
++    if (member.m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) return 2;
++    if (member.m_pedInObjective != &rival) return 3;
++    if (member.m_objectiveTimer != 12000) return 4;
++    // the next frame the order stands: no re-issue, the hold only refreshes
++    g_now = 11000;
++    VCModGangGroupHoldLeaderTarget(&tommy);
++    if (member.setObjectiveCalls != 1) return 5;
++    if (member.m_objectiveTimer != 13000) return 6;
++    return 0;
++}
++''')
++
++    def test_no_live_stranger_target_no_hold(self):
++        run_cpp(target_src() + r'''
++int main(void) {
++    CPlayerPed tommy;
++    CPed member, rival;
++    tommy.isPlayer = true;
++    apVCModGangGroup[0] = &member;
++    nVCModGangGroupLinked = 1 << 0;
++    member.m_objective = OBJECTIVE_GOTO_CHAR_ON_FOOT;
++    member.m_objectiveTimer = 42;
++    // the leader targets nobody
++    tommy.m_objective = OBJECTIVE_NONE;
++    VCModGangGroupHoldLeaderTarget(&tommy);
++    if (member.setObjectiveCalls != 0 || member.m_objectiveTimer != 42) return 1;
++    // his man is down
++    tommy.m_objective = OBJECTIVE_KILL_CHAR_ON_FOOT;
++    tommy.m_pedInObjective = &rival;
++    rival.dead = true;
++    VCModGangGroupHoldLeaderTarget(&tommy);
++    if (member.setObjectiveCalls != 0 || member.m_objectiveTimer != 42) return 2;
++    rival.dead = false;
++    // his man is kin
++    g_sameGang = true;
++    VCModGangGroupHoldLeaderTarget(&tommy);
++    if (member.setObjectiveCalls != 0 || member.m_objectiveTimer != 42) return 3;
++    g_sameGang = false;
++    // his man is one of the group (the infighting fault's shape)
++    tommy.m_pedInObjective = &member;
++    VCModGangGroupHoldLeaderTarget(&tommy);
++    if (member.setObjectiveCalls != 0 || member.m_objectiveTimer != 42) return 4;
++    return 0;
++}
++''')
++
++    def test_states_and_fights_the_hold_must_not_touch(self):
++        run_cpp(target_src() + r'''
++int main(void) {
++    CPlayerPed tommy;
++    CPed member, rival, other;
++    tommy.isPlayer = true;
++    tommy.m_objective = OBJECTIVE_KILL_CHAR_ON_FOOT;
++    tommy.m_pedInObjective = &rival;
++    apVCModGangGroup[0] = &member;
++    nVCModGangGroupLinked = 1 << 0;
++    g_now = 10000;
++    // already fighting a different live man: his own fight stands
++    member.m_objective = OBJECTIVE_KILL_CHAR_ON_FOOT;
++    member.m_pedInObjective = &other;
++    member.m_objectiveTimer = 42;
++    VCModGangGroupHoldLeaderTarget(&tommy);
++    if (member.setObjectiveCalls != 0 || member.m_objectiveTimer != 42) return 1;
++    // already on the leader's man: no re-issue, only the hold refreshes
++    member.m_pedInObjective = &rival;
++    VCModGangGroupHoldLeaderTarget(&tommy);
++    if (member.setObjectiveCalls != 0 || member.m_objectiveTimer != 12000) return 2;
++    // a chat owns him
++    member.m_objective = OBJECTIVE_GOTO_CHAR_ON_FOOT;
++    member.m_pedInObjective = nil;
++    member.m_nPedState = PED_CHAT;
++    member.m_objectiveTimer = 42;
++    VCModGangGroupHoldLeaderTarget(&tommy);
++    if (member.setObjectiveCalls != 0 || member.m_objectiveTimer != 42) return 3;
++    member.m_nPedState = PED_IDLE;
++    // a car owns him
++    member.bInVehicle = true;
++    VCModGangGroupHoldLeaderTarget(&tommy);
++    if (member.setObjectiveCalls != 0) return 4;
++    member.bInVehicle = false;
++    // the engine is not driving him
++    member.inControl = false;
++    VCModGangGroupHoldLeaderTarget(&tommy);
++    if (member.setObjectiveCalls != 0) return 5;
++    member.inControl = true;
++    // no formation link yet (a circle man): not held
++    nVCModGangGroupLinked = 0;
++    VCModGangGroupHoldLeaderTarget(&tommy);
++    if (member.setObjectiveCalls != 0) return 6;
++    // a flee is left to finish on its own
++    nVCModGangGroupLinked = 1 << 0;
++    member.m_nPedState = PED_FLEE_ENTITY;
++    VCModGangGroupHoldLeaderTarget(&tommy);
++    if (member.setObjectiveCalls != 0) return 7;
++    return 0;
++}
++''')
++
++    def test_the_flipped_group_holds_on_its_spawned_leader(self):
++        run_cpp(target_src() + r'''
++int main(void) {
++    CPlayerPed tommy;
++    CPed leader, member, rival;
++    tommy.isPlayer = true;
++    bVCModGangGroupPlayerLeads = false;
++    bVCModGangGroupHasLeader = true;
++    pVCModGangGroupLeader = &leader;
++    leader.m_nPedState = PED_IDLE;   // the spawned head in his aim pause
++    leader.m_objective = OBJECTIVE_KILL_CHAR_ON_FOOT;
++    leader.m_pedInObjective = &rival;
++    leader.m_objectiveTimer = 42;
++    member.m_objective = OBJECTIVE_FOLLOW_CHAR_IN_FORMATION;
++    apVCModGangGroup[0] = &leader;
++    apVCModGangGroup[1] = &member;
++    nVCModGangGroupLinked = 1 << 1;
++    g_now = 10000;
++    VCModGangGroupHoldLeaderTarget(&tommy);
++    if (member.setObjectiveCalls != 1) return 1;
++    if (member.m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) return 2;
++    if (member.m_pedInObjective != &rival) return 3;
++    if (member.m_objectiveTimer != 12000) return 4;
++    // the leader himself is never given an order by the hold
++    if (leader.setObjectiveCalls != 0 || leader.m_objectiveTimer != 42) return 5;
++    return 0;
++}
++''')
++
++    def test_the_hold_is_wired_into_the_group_update(self):
++        self.assertIn("#define VCMOD_GANG_GROUP_TARGET_HOLD\t2000", GROUP)
++        self.assertIn("VCModGangGroupHoldLeaderTarget(player);",
++                      braced(GROUP, UPDATE_GROUP))
 +
 +
 +if __name__ == "__main__":
@@ -59807,10 +60133,10 @@ index 00000000..457ae098
 +    unittest.main()
 diff --git a/utils/test_vc_npcmode.py b/utils/test_vc_npcmode.py
 new file mode 100644
-index 00000000..db33cdd7
+index 00000000..0bcaa2f2
 --- /dev/null
 +++ b/utils/test_vc_npcmode.py
-@@ -0,0 +1,1671 @@
+@@ -0,0 +1,1744 @@
 +#!/usr/bin/env python3
 +"""Manual BECOME NPC command: input ignored until toggle-off, terminal-only
 +break/resume, and the GANG/CIVILIAN/COP profile dispatch.
@@ -61478,6 +61804,79 @@ index 00000000..db33cdd7
 +    return 0;
 +}
 +''')
++
++
++PLAYER_IDLE_STUBS = r'''
++#include <cstdio>
++#include <cstdint>
++#define nil NULL
++typedef int8_t int8;
++typedef uint8_t uint8;
++typedef int16_t int16;
++typedef int32_t int32;
++typedef uint32_t uint32;
++#define ASSOC_IDLE 0x200
++#define ASSOCGRP_STD 3
++#define ASSOCGRP_PLAYER_IDLE 35
++bool bVCModNpcMode = false;
++struct CAnimBlendAssociation {
++    int16 flags;
++    int16 groupId;
++    float blendDelta;
++    CAnimBlendAssociation *next;
++    CAnimBlendAssociation(int16 f, int16 g, float d, CAnimBlendAssociation *n = nil)
++        : flags(f), groupId(g), blendDelta(d), next(n) {}
++};
++static CAnimBlendAssociation *g_firstAssoc;
++CAnimBlendAssociation *RpAnimBlendClumpGetFirstAssociation(void *) { return g_firstAssoc; }
++CAnimBlendAssociation *RpAnimBlendGetNextAssociation(CAnimBlendAssociation *a) { return a->next; }
++struct CPlayerPed { void *GetClump(void) { return nil; } };
++'''
++
++PLAYER_IDLE_TICK = "bool\nVCModNpcPlayerIdleTick(CPlayerPed *player)"
++
++
++class PlayerIdleGateTests(unittest.TestCase):
++    def test_mode_off_is_stock(self):
++        run_cpp(PLAYER_IDLE_STUBS + braced(NPC, PLAYER_IDLE_TICK) + r'''
++int main(void) {
++    CPlayerPed tommy;
++    CAnimBlendAssociation scratch(ASSOC_IDLE, ASSOCGRP_STD, 8.0f);
++    CAnimBlendAssociation idle(ASSOC_IDLE, ASSOCGRP_PLAYER_IDLE, 8.0f, &scratch);
++    g_firstAssoc = &idle;
++    bVCModNpcMode = false;
++    if (VCModNpcPlayerIdleTick(&tommy)) return 1;
++    if (idle.blendDelta != 8.0f || scratch.blendDelta != 8.0f) return 2;
++    return 0;
++}
++''')
++
++    def test_the_mode_turns_out_only_the_player_idle_pool(self):
++        run_cpp(PLAYER_IDLE_STUBS + braced(NPC, PLAYER_IDLE_TICK) + r'''
++int main(void) {
++    CPlayerPed tommy;
++    CAnimBlendAssociation scratch(ASSOC_IDLE, ASSOCGRP_STD, 8.0f);
++    CAnimBlendAssociation plain(0, ASSOCGRP_PLAYER_IDLE, 8.0f, &scratch);
++    CAnimBlendAssociation idle(ASSOC_IDLE, ASSOCGRP_PLAYER_IDLE, 8.0f, &plain);
++    g_firstAssoc = &idle;
++    bVCModNpcMode = true;
++    if (!VCModNpcPlayerIdleTick(&tommy)) return 1;
++    if (idle.blendDelta != -8.0f) return 2;     // the running player idle is turned out
++    if (plain.blendDelta != 8.0f) return 3;     // not in the idle pool: untouched
++    if (scratch.blendDelta != 8.0f) return 4;   // the ped wait's own scratch keeps running
++    g_firstAssoc = nil;
++    if (!VCModNpcPlayerIdleTick(&tommy)) return 5;   // no associations: still handled
++    return 0;
++}
++''')
++
++    def test_the_gate_sits_at_the_head_of_the_idle_pool(self):
++        play = braced(PLAYERPED, "void\nCPlayerPed::PlayIdleAnimations(CPad *padUsed)")
++        self.assertIn("VCModNpcPlayerIdleTick(this)", play)
++        self.assertLess(play.index("VCModNpcPlayerIdleTick(this)"),
++                        play.index("CStreaming::RequestAnim"))
++        self.assertEqual(PLAYERPED.count("VCModNpcPlayerIdleTick(this)"), 1)
++        self.assertIn("ASSOCGRP_PLAYER_IDLE", braced(NPC, PLAYER_IDLE_TICK))
 +
 +
 +if __name__ == "__main__":

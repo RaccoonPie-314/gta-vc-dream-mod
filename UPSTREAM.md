@@ -21,6 +21,8 @@ Rendering source locks:
 
 Mod commits on top of it:
 
+    fbe8b60a Keep Tommy's player idle animations out of NPC mode
+    03e4f1c5 Hold the spawned gang on the leader's target through his aim pauses
     e626329d Give EMPIRE, GANG HUNT and 1ST PERSON pins startup readers
     6ebc8641 Ship SkyGFX, Foundry rendering and the drive free cam switch
     1fc71479 Ship the accumulated gameplay updates
@@ -91,9 +93,9 @@ Usage record for the build of this folder:
 
     System:   macOS arm64
     Operator: RaccoonPie-314
-    Date:     2026-12-10T08:59:03Z
+    Date:     2026-12-10T11:13:43Z
     Target:   https://github.com/mrxenginner/reVC
-    Hash:     ddc57fa6c4619200beea717665afcf10a1c6f6946b7f1b85a359e2bc266bd955
+    Hash:     4b0484989adc2cf85d16fc9b2c3fb162fdff8fd1e25bc689e0aabc5918765654
 
 ## Rebuilding
 
