@@ -1,8 +1,9 @@
 # Built, not yet seen in play
 
-As of 2026-11-17, build 646. Everything here is harness-green, compiled into the
-installed build and never confirmed at the keyboard. Each line names the handoff
-that carries the play steps, so an item can be closed without reading the source.
+As of 2026-12-10, HEAD `6ebc8641` (build 1073). Everything here is harness-green,
+compiled into the installed build and never confirmed at the keyboard. Each line
+names the handoff that carries the play steps, so an item can be closed without
+reading the source.
 
 This is the one live list. When a play pass confirms an item, delete its line;
 when a feature ships unplayed, add it here instead of a second "not verified"
@@ -61,6 +62,11 @@ section elsewhere.
   `docs/handoff/2026-11-28-taxi-door-color.md`
 - [ ] `EXPLOSION COVER`, `FBI LIGHT BARS` and `FIRETRUCK CANNON` in play.
 - [ ] Driving orbit camera: the inverted vertical axis and the boat hold.
+- [ ] `DRIVE FREE CAM` toggle: off = stock string cam in a car (mouse/stick do
+  nothing); on with stock `Display -> Free Cam` also on = the SA follow cam runs
+  and the orbit stays out; turning the stock one off mid-drive hands the view
+  straight back; the pin survives a restart.
+  `docs/handoff/2026-12-10-drive-free-cam-toggle.md`
 - [ ] Passenger riding end to end, including a bike pillion seat with an NPC rider.
 - [ ] Chauffeur end to end: spawn, the drive over, boarding, dismissal, and whether
   the Stretch's rear door reads correctly.

@@ -21,6 +21,7 @@ Rendering source locks:
 
 Mod commits on top of it:
 
+    e626329d Give EMPIRE, GANG HUNT and 1ST PERSON pins startup readers
     6ebc8641 Ship SkyGFX, Foundry rendering and the drive free cam switch
     1fc71479 Ship the accumulated gameplay updates
     1bba5b6f Stand the attack crew off the marker and keep them hunting
@@ -90,9 +91,9 @@ Usage record for the build of this folder:
 
     System:   macOS arm64
     Operator: RaccoonPie-314
-    Date:     2026-12-10T08:36:59Z
+    Date:     2026-12-10T08:59:03Z
     Target:   https://github.com/mrxenginner/reVC
-    Hash:     e58f810873c476533d9f9e18e676b689482825c540f2f207e5d908c68d64aadc
+    Hash:     ddc57fa6c4619200beea717665afcf10a1c6f6946b7f1b85a359e2bc266bd955
 
 ## Rebuilding
 

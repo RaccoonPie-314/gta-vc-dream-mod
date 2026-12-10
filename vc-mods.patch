@@ -1266,20 +1266,29 @@ index 70e357a4..fff02ec5 100644
  	m_cvecTargetCoorsForFudgeInter = TargetCoors;
  	CVector OrigSource = Source;
 diff --git a/src/core/Camera.cpp b/src/core/Camera.cpp
-index 17d6a645..10d69c77 100644
+index 17d6a645..36ce9c1e 100644
 --- a/src/core/Camera.cpp
 +++ b/src/core/Camera.cpp
-@@ -33,6 +33,9 @@
+@@ -33,6 +33,10 @@
  #include "Debug.h"
  #include "GenericGameStorage.h"
  #include "Camera.h"
 +#include "vcmodcinematiccam.h"
++#include "vcmodfirstperson.h"
 +#include "vcmodrange.h"
 +#include "vcmodrevive.h"
  
  enum
  {
-@@ -630,6 +633,7 @@ CCamera::Process(void)
+@@ -173,6 +177,7 @@ CCamera::Init(void)
+ 	m_fFOV_Wide_Screen = 0.0f;
+ 	m_bRestoreByJumpCut = false;
+ 	CarZoomIndicator = CAM_ZOOM_2;
++	VCModCarFirstPersonApplyPin();
+ 	PedZoomIndicator = CAM_ZOOM_2;
+ 	CarZoomValueSmooth = 0.0f;
+ 	m_fPedZoomValueSmooth = 0.0f;
+@@ -630,6 +635,7 @@ CCamera::Process(void)
  		LODDistMultiplier = 1.0f;
  	GenerationDistMultiplier = LODDistMultiplier;
  	LODDistMultiplier *= CRenderer::ms_lodDistScale;
@@ -1287,7 +1296,7 @@ index 17d6a645..10d69c77 100644
  
  	CDraw::SetNearClipZ(RwCameraGetNearClipPlane(m_pRwCamera));
  	CDraw::SetFarClipZ(RwCameraGetFarClipPlane(m_pRwCamera));
-@@ -985,7 +989,8 @@ CCamera::CamControl(void)
+@@ -985,7 +991,8 @@ CCamera::CamControl(void)
  			// Change user selected mode
  			if(CPad::GetPad(0)->CycleCameraModeUpJustDown() && !CReplay::IsPlayingBack() &&
  			   (m_bLookingAtPlayer || WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) &&
@@ -1297,7 +1306,7 @@ index 17d6a645..10d69c77 100644
  #ifdef GTA_PC_CONTROLS
  				if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
  					if(PedZoomIndicator == CAM_ZOOM_3)
-@@ -998,7 +1003,8 @@ CCamera::CamControl(void)
+@@ -998,7 +1005,8 @@ CCamera::CamControl(void)
  			}
  			if(CPad::GetPad(0)->CycleCameraModeDownJustDown() && !CReplay::IsPlayingBack() &&
  			   (m_bLookingAtPlayer || WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) &&
@@ -1307,7 +1316,7 @@ index 17d6a645..10d69c77 100644
  #ifdef GTA_PC_CONTROLS
  				if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
  					if(PedZoomIndicator == CAM_ZOOM_3)
-@@ -1010,8 +1016,8 @@ CCamera::CamControl(void)
+@@ -1010,8 +1018,8 @@ CCamera::CamControl(void)
  					PedZoomIndicator++;
  			}
  			// disabled top down and obbe's cam here
@@ -1318,7 +1327,7 @@ index 17d6a645..10d69c77 100644
  
  			ReqMode = CCam::MODE_FOLLOWPED;
  
-@@ -1376,7 +1382,7 @@ CCamera::CamControl(void)
+@@ -1376,7 +1384,7 @@ CCamera::CamControl(void)
  		ReqMode = ThePickedArrestMode;
  
  	// Process dead player
@@ -1327,7 +1336,7 @@ index 17d6a645..10d69c77 100644
  		if(Cams[ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
  			ReqMode = CCam::MODE_PED_DEAD_BABY;
  		else{
-@@ -1449,21 +1455,33 @@ CCamera::CamControl(void)
+@@ -1449,21 +1457,33 @@ CCamera::CamControl(void)
  				m_bObbeCinematicPedCamOn = true;
  		}
  	}
@@ -1374,7 +1383,7 @@ index 17d6a645..10d69c77 100644
  		if(pTargetEntity->IsVehicle() && ((CVehicle*)pTargetEntity)->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI ||
  		   ((CVehicle*)pTargetEntity)->IsBoat())
  			ProcessObbeCinemaCameraHeli();
-@@ -3370,7 +3388,7 @@ CCamera::ProcessObbeCinemaCameraHeli(void)
+@@ -3370,7 +3390,7 @@ CCamera::ProcessObbeCinemaCameraHeli(void)
  int32 SequenceOfPedCams[5] = { OBBE_9, OBBE_10, OBBE_11, OBBE_12, OBBE_13 };
  
  void
@@ -1383,7 +1392,7 @@ index 17d6a645..10d69c77 100644
  {
  	// static bool bObbePedProcessed = false;	// unused
  	static int PedOldMode = -1;
-@@ -3379,7 +3397,7 @@ CCamera::ProcessObbeCinemaCameraPed(void)
+@@ -3379,7 +3399,7 @@ CCamera::ProcessObbeCinemaCameraPed(void)
  	if(!bDidWeProcessAnyCinemaCam)
  		PedOldMode = -1;
  
@@ -2921,16 +2930,17 @@ index 28fa9cc5..f9c80e49 100644
  
  #ifdef NEW_RENDERER
 diff --git a/src/core/re3.cpp b/src/core/re3.cpp
-index d16088fb..15b64487 100644
+index d16088fb..fa3c0e34 100644
 --- a/src/core/re3.cpp
 +++ b/src/core/re3.cpp
-@@ -32,6 +32,48 @@
+@@ -32,6 +32,49 @@
  #include "PlayerPed.h"
  #include "Radar.h"
  #include "debugmenu.h"
 +#include "vcmodpanel.h"
 +#include "vcmodpanelinternal.h"
 +#include "vcmodempire.h"
++#include "vcmodganghunt.h"
 +#include "vcmodstreetwar.h"
 +#include "vcmodgangweapon.h"
 +#include "vcmodammo.h"
@@ -2973,7 +2983,7 @@ index d16088fb..15b64487 100644
  #include "Frontend.h"
  #include "WaterLevel.h"
  #include "main.h"
-@@ -355,6 +397,31 @@ void StoreIni(const char *cat, const char *key, char *val, int size)
+@@ -355,6 +398,31 @@ void StoreIni(const char *cat, const char *key, char *val, int size)
  	cfg[cat][key] = val;
  }
  
@@ -3005,7 +3015,7 @@ index d16088fb..15b64487 100644
  const char *iniControllerActions[] = { "PED_FIREWEAPON", "PED_CYCLE_WEAPON_RIGHT", "PED_CYCLE_WEAPON_LEFT", "GO_FORWARD", "GO_BACK", "GO_LEFT", "GO_RIGHT", "PED_SNIPER_ZOOM_IN",
  	"PED_SNIPER_ZOOM_OUT", "VEHICLE_ENTER_EXIT", "CAMERA_CHANGE_VIEW_ALL_SITUATIONS", "PED_JUMPING", "PED_SPRINT", "PED_LOOKBEHIND", "PED_DUCK", "PED_ANSWER_PHONE", 
  #ifdef BIND_VEHICLE_FIREWEAPON
-@@ -622,6 +689,196 @@ bool LoadINISettings()
+@@ -622,6 +690,201 @@ bool LoadINISettings()
  	}
  #endif
  
@@ -3044,6 +3054,9 @@ index d16088fb..15b64487 100644
 +	ReadIniIfExists("VC Mods", "SpawnPed", &nVCModNpcSpawnModel);
 +	ReadIniIfExists("VC Mods", "StreetIdle", &bVCModStreetIdle);
 +	ReadIniIfExists("VC Mods", "FootFirstPerson", &bVCModFootFirstPerson);
++	ReadIniIfExists("VC Mods", "CarFirstPerson", &nVCModCarFirstPersonPin);
++	if (nVCModCarFirstPersonPin < 0 || nVCModCarFirstPersonPin > 1)
++		nVCModCarFirstPersonPin = -1;
 +	ReadIniIfExists("VC Mods", "CinematicCam", &bVCModCinematicCam);
 +	ReadIniIfExists("VC Mods", "MenuMap", &bVCModMenuMap);
 +	ReadIniIfExists("VC Mods", "JpVercetti", &bVCModJpVercetti);
@@ -3065,7 +3078,9 @@ index d16088fb..15b64487 100644
 +	ReadIniIfExists("VC Mods", "Diagnostics", &bVCModDiagnostics);
 +	ReadIniIfExists("VC Mods", "QuickCopId", &bVCModCopQuickChecks);
 +	ReadIniIfExists("VC Mods", "EmpireRivals", &bVCModEmpireRivals);
++	ReadIniIfExists("VC Mods", "Empire", &bVCModEmpire);
 +	ReadIniIfExists("VC Mods", "StreetWars", &bVCModStreetWars);
++	ReadIniIfExists("VC Mods", "GangHunt", &bVCModGangHunt);
 +	VCModEmpireLoad();
 +	VCModGangWeapLoad();
 +	ReadIniIfExists("VC Mods", "VanillaFixes", &bVCModVanillaFixes);
@@ -3202,7 +3217,7 @@ index d16088fb..15b64487 100644
  	// Fetched in above block, but needs evaluation
  #ifdef PED_CAR_DENSITY_SLIDERS
  	CPopulation::MaxNumberOfPedsInUse = DEFAULT_MAX_NUMBER_OF_PEDS * CIniFile::PedNumberMultiplier;
-@@ -720,6 +977,11 @@ void SaveINISettings()
+@@ -720,6 +983,11 @@ void SaveINISettings()
  	}
  #endif
  
@@ -13114,10 +13129,10 @@ index 00000000..4925d28c
 +#endif
 diff --git a/src/extras/vcmodfirstperson.cpp b/src/extras/vcmodfirstperson.cpp
 new file mode 100644
-index 00000000..7a0ceea0
+index 00000000..a8c51778
 --- /dev/null
 +++ b/src/extras/vcmodfirstperson.cpp
-@@ -0,0 +1,286 @@
+@@ -0,0 +1,294 @@
 +#include "common.h"
 +
 +#include "Automobile.h"
@@ -13138,6 +13153,7 @@ index 00000000..7a0ceea0
 +#include "vcmodkeys.h"
 +
 +bool bVCModFootFirstPerson;
++int32 nVCModCarFirstPersonPin = -1;
 +
 +bool
 +VCModFootFirstPersonOn(void)
@@ -13201,6 +13217,13 @@ index 00000000..7a0ceea0
 +VCModCarFirstPersonSet(bool on)
 +{
 +	TheCamera.CarZoomIndicator = on ? CAM_ZOOM_1STPRS : CAM_ZOOM_2;
++}
++
++void
++VCModCarFirstPersonApplyPin(void)
++{
++	if(nVCModCarFirstPersonPin > 0)
++		TheCamera.CarZoomIndicator = CAM_ZOOM_1STPRS;
 +}
 +
 +void
@@ -13406,10 +13429,10 @@ index 00000000..7a0ceea0
 +}
 diff --git a/src/extras/vcmodfirstperson.h b/src/extras/vcmodfirstperson.h
 new file mode 100644
-index 00000000..58ef29cb
+index 00000000..7cdd2931
 --- /dev/null
 +++ b/src/extras/vcmodfirstperson.h
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,45 @@
 +#ifndef VCMODFIRSTPERSON_H
 +#define VCMODFIRSTPERSON_H
 +
@@ -13429,6 +13452,12 @@ index 00000000..58ef29cb
 +bool VCModCarFirstPersonOn(void);
 +void VCModCarFirstPersonSet(bool on);
 +void VCModCarFirstPersonToggle(void);
++
++// The pinned cockpit choice (the CarFirstPerson ini key): -1 unpinned, else
++// the stored 0/1. CCamera::Init resets the ring on every load, so the pin
++// re-applies there instead of at ini-read time.
++extern int32 nVCModCarFirstPersonPin;
++void VCModCarFirstPersonApplyPin(void);
 +
 +// once per frame, before the camera is processed
 +void VCModCarFirstPersonTick(void);
@@ -46438,10 +46467,10 @@ index 00000000..2aaec36f
 +    unittest.main()
 diff --git a/utils/test_vc_firstperson.py b/utils/test_vc_firstperson.py
 new file mode 100644
-index 00000000..37c0f20b
+index 00000000..82e12fe7
 --- /dev/null
 +++ b/utils/test_vc_firstperson.py
-@@ -0,0 +1,189 @@
+@@ -0,0 +1,206 @@
 +#!/usr/bin/env python3
 +"""Two first-person views. The car one moves the camera ring onto CAM_ZOOM_1STPRS
 +and keeps the stock MODE_1STPERSON branch; the on-foot one rides a hook at the end
@@ -46471,10 +46500,27 @@ index 00000000..37c0f20b
 +        self.assertIn("TheCamera.CarZoomIndicator = on ? CAM_ZOOM_1STPRS : CAM_ZOOM_2;", fp)
 +
 +    def test_no_camera_mode_is_written_by_the_mod(self):
-+        # the stock branch owns MODE_1STPERSON; a second writer would fight it
++        # the stock branch owns MODE_1STPERSON; a second writer would fight it.
++        # The one sanctioned touch in Camera.cpp is the pin hook in Init; the
++        # flag and the indicator write stay in the module.
 +        camera = CAMERA.read_text()
 +        self.assertNotIn("bVCModCarFirstPerson", camera)
-+        self.assertNotIn("vcmodfirstperson", camera)
++        self.assertNotIn("nVCModCarFirstPersonPin", camera)
++        self.assertEqual(camera.count("VCModCarFirstPersonApplyPin();"), 1)
++
++    def test_car_firstperson_pin_has_reader_and_init_hook(self):
++        fp = FP.read_text()
++        self.assertIn("int32 nVCModCarFirstPersonPin = -1;", fp)
++        apply_pin = fp[fp.index("VCModCarFirstPersonApplyPin(void)"):]
++        apply_pin = apply_pin[:apply_pin.index("\n}\n")]
++        self.assertIn("CAM_ZOOM_1STPRS", apply_pin)
++        self.assertIn('ReadIniIfExists("VC Mods", "CarFirstPerson", &nVCModCarFirstPersonPin);',
++                      INI.read_text())
++        init = CAMERA.read_text()
++        init = init[init.index("CCamera::Init(void)"):]
++        init = init[:init.index("\n}\n")]
++        self.assertLess(init.index("CarZoomIndicator = CAM_ZOOM_2;"),
++                        init.index("VCModCarFirstPersonApplyPin();"))
 +
 +    def test_tick_reads_its_own_key_before_the_camera(self):
 +        fp = FP.read_text()
@@ -63217,10 +63263,10 @@ index 00000000..2500c862
 +    unittest.main()
 diff --git a/utils/test_vc_panelhouse.py b/utils/test_vc_panelhouse.py
 new file mode 100644
-index 00000000..843cc985
+index 00000000..ea16f11e
 --- /dev/null
 +++ b/utils/test_vc_panelhouse.py
-@@ -0,0 +1,316 @@
+@@ -0,0 +1,332 @@
 +#!/usr/bin/env python3
 +"""Panel housekeeping: a per-tab ALL ON in the header row, a type-to-find box
 +on every tab that searches all of them, a RESET STATE row that puts down
@@ -63469,6 +63515,22 @@ index 00000000..843cc985
 +                       "int32\nVCModPageSweepOn(int32 page)",
 +                       "void\nVCModPageSweep(int32 page)"):
 +            self.assertIn("VCModPageSweepsRow", braced(PANEL, marker))
++
++    def test_every_row_ini_key_has_a_startup_reader(self):
++        # a pinned row whose key nothing reads at startup silently does
++        # nothing (the EMPIRE / GANG HUNT / CarFirstPerson landmines)
++        entries = re.findall(r'\{\s*"([^"]+)",\s*(VCMOD_ROW_\w+),', ROWS)
++        keys = re.findall(
++            r'\{\s*"[^"]+",\s*VCMOD_ROW_\w+,\s*(?:&bVCMod\w+|nil),\s*("[^"]*"|nil),',
++            ROWS)
++        self.assertEqual(len(entries), len(keys))
++        sources = "".join(p.read_text(errors="replace")
++                          for p in (ROOT / "src").rglob("*.cpp"))
++        for (name, _kind), key in zip(entries, keys):
++            if key == "nil":
++                continue
++            ini_key = key.strip('"')
++            self.assertIn(f'ReadIniIfExists("VC Mods", "{ini_key}"', sources, name)
 +
 +    def test_find_box_is_on_every_tab(self):
 +        # no page-length gate: the box draws, clicks and is pad-reachable beside

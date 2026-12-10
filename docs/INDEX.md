@@ -308,7 +308,7 @@ Symptom → cause → durable rule. Open the linked handoff for detail.
 | 12-04 | `startup-heap-corruption`, `status-report-and-neo-rim-gate`, `skyfx-pipe-gates`, `skyfx-inactive-switches`, `skyfx-envmap-target`, `matfx-texgen-blend`, `road-gloss-and-droplet-life`, `foundry-ui-and-skygfx-switches`, `weapon-upscale` | `Grow()`; status block; pipe gates; named-inactive; envmap; dead switches wired; droplet leak; UI live. |
 | 12-05 | `foundry-txd-union`, `mod-load-order-audit`, `foundry-panel-section`, `neons-verified`, `news-chopper-no-clothes-reset`, `ps2-bank-validator` | Union 53→3; HUD merge + cap; panel section; Neons 120/120; chopper; bank validator. |
 | 12-06–09 | `airport-fort-baxter-fix`, `airport-terminal-parts`, `airport-fort-baxter-slabs` | Union live, slabs persist; extras removal reverted; geometry dropped. |
-| 12-10 | `island-lod-double`, `drive-free-cam-toggle`, `mods-backup` | 1 cm merge fix; switch + patch packaging; mods backup local+cloud. |
+| 12-10 | `island-lod-double`, `drive-free-cam-toggle`, `mods-backup`, `cloud-backup-docs-index`, `final-audit` | 1 cm merge fix; switch + patch packaging; mods backup local+cloud; docs INDEX; reader-less pins (EMPIRE/GANG HUNT/1ST PERSON) fixed + guard test. |
 
 Plans/specs: SWAT chase P0/P1a, crew, gang faction, NPC full-AI, body
 banking, CALL GANG, autodrive+speedlimit, player-walk, stock combat,
