@@ -5,6 +5,18 @@ All the work sits on branch `vcmods` in the reVC checkout, ahead of the upstream
 generated from `git diff miami..vcmods` by `scripts/sync.sh`. Don't hand-edit the
 patch; regenerate it.
 
+## Shipped — 2026-12-10
+
+### Drive free cam switch
+
+- **`DRIVE FREE CAM`** (DRIVING page, `DriveCam` ini key, on by default): the mod's own
+  mouse/stick orbit around the car while driving can now be turned off, handing the car
+  camera back to stock untouched. The stock reVC free cam (`Display -> Free Cam`) keeps
+  precedence while it is on; either cam can be picked without touching the other.
+- The patch now carries the librw submodule changes (MatFX texgen/blend styles and the
+  SkyGFX default-pipe hooks): `scripts/sync.sh` appends the submodule diff with
+  `vendor/librw/` prefixes instead of a gitlink bump, so a fresh bootstrap builds.
+
 ## Shipped — 2026-11-26, `1fc71479`
 
 ### Accumulated gameplay update

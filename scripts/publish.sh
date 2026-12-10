@@ -11,9 +11,13 @@ BRANCH="miami"
 PIN=a26fff4
 MOD="$(git -C "$HERE/reVC" log --format='    %h %s' "$PIN..vcmods")"
 
-for f in README.md CHANGELOG.md vc-mods.patch; do
+for f in README.md CHANGELOG.md vc-mods.patch scripts/windows/Play.bat; do
 	[ -f "$HERE/$f" ] || { echo "missing $HERE/$f, run scripts/sync.sh" >&2; exit 1; }
 done
+if ! tr -d '\r' < "$HERE/scripts/windows/Play.bat" | grep -Fxq 'cd /d "%~dp0"'; then
+	echo "scripts/windows/Play.bat lost its portable working-directory line" >&2
+	exit 1
+fi
 if [ -e "$OUT" ] && [ ! -f "$OUT/UPSTREAM.md" ]; then
 	echo "$OUT exists and isn't a folder this script made - refusing to touch it" >&2
 	exit 1
@@ -32,10 +36,11 @@ fi
 
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
-mkdir -p "$stage/repo/scripts"
+mkdir -p "$stage/repo/scripts/windows"
 cp "$HERE/README.md" "$HERE/CHANGELOG.md" "$HERE/vc-mods.patch" "$stage/repo/"
 cp "$HERE"/scripts/*.sh "$stage/repo/scripts/"
 cp "$HERE"/scripts/*.py "$stage/repo/scripts/"
+cp "$HERE/scripts/windows/Play.bat" "$stage/repo/scripts/windows/"
 cp -R "$HERE/docs" "$stage/repo/"
 cp "$HERE/reVC/LICENSE.md" "$stage/repo/"
 

@@ -1,8 +1,27 @@
 # Where this came from
 
 Built against [https://github.com/mrxenginner/reVC](https://github.com/mrxenginner/reVC), branch `miami`, commit `a26fff4`.
+
+Rendering source locks:
+
+- **ViceMips v1.1 Fixed** — DK. [Release](https://github.com/DK22Pac/ViceMips/releases/tag/v1.1),
+  source commit `9b2fdf898c775575316db83fdea89140468a4b54`.
+  `ViceMips_v1.1.zip`: 54,669 bytes,
+  SHA-256 `36451d14e8404dca39779aef7aaa605e0652619382333183e0d33398562fbc66`.
+  `ViceMips_byDK.asi`: 98,304 bytes,
+  SHA-256 `e6c7d59926296100379cd6c1e893526447112c73f09c1a3b84fab8d1af47506f`.
+  Acquired from the official GitHub release after the MixMods page returned a
+  browser-verification challenge; the ASI was inventoried and hashed, never run.
+- **Sharp Trails v2.0a** — aap; MIT; source commit
+  `a0297a77df70e958d4b2e7d666da28a6cb0b3654`.
+  [Source](https://github.com/aap/sharptrails/tree/a0297a77df70e958d4b2e7d666da28a6cb0b3654).
+- **SkyGFX** — aap; source commit
+  `bfc5ab40899c5ea082859537ed6a545364ea97e9`.
+  [Source](https://github.com/aap/skygfx_vc/tree/bfc5ab40899c5ea082859537ed6a545364ea97e9).
+
 Mod commits on top of it:
 
+    6ebc8641 Ship SkyGFX, Foundry rendering and the drive free cam switch
     1fc71479 Ship the accumulated gameplay updates
     1bba5b6f Stand the attack crew off the marker and keep them hunting
     54f91a22 Let rivals take a racket and let the player take it back
@@ -71,9 +90,9 @@ Usage record for the build of this folder:
 
     System:   macOS arm64
     Operator: RaccoonPie-314
-    Date:     2026-11-26T04:54:19Z
+    Date:     2026-12-10T08:04:14Z
     Target:   https://github.com/mrxenginner/reVC
-    Hash:     d865523be6d1548ef9bd5c2dc58b7e5807fcf222de315c906377c73d217a85e9
+    Hash:     97c4fb18bcfab2ffd83f46858cc267131bba36513cf22be6baf8fe005d211ee2
 
 ## Rebuilding
 

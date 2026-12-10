@@ -1,0 +1,791 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-02",
+  "staging_root": ".freebuff/foundry-archives",
+  "inventory_digest_algorithm": "SHA-256 of the UTF-8 JSON inventory array with sort_keys=true, ensure_ascii=false, and separators=(',', ':')",
+  "states": {
+    "source_locked": "Exact version or commit and upstream URL are known; archive acquisition is deferred to the target slice.",
+    "archive_locked": "Archive bytes, exact size, SHA-256, and inventory hash are recorded and the full safety scan is complete. Extraction is allowed only when inventory.safety.status is passed.",
+    "blocked": "Exact source/version is known but acquisition failed; observed errors and the retrieval requirement are recorded.",
+    "not_applicable": "No artifact is required for native reVC; the reason is recorded.",
+    "extracted_locked": "Original archive metadata and hash were recorded before the user removed the archive; the extracted tree is locked to its saved inventory report digest."
+  },
+  "items": [
+    {
+      "id": "vc-map-fixes",
+      "name": "VC Map Fixes",
+      "version": "v2.3",
+      "release_date": "2026-11-18",
+      "author": "Rocky24pl",
+      "credits": [
+        "Rocky24pl"
+      ],
+      "source_url": "https://gtaforums.com/topic/900869-vc-map-fixes/",
+      "target_slice": 1,
+      "state": "archive_locked",
+      "acquisition": {
+        "method": "user_provided",
+        "verified_on": "2026-11-30",
+        "note": "The user supplied and extracted the complete v2.3 archive; original bytes are retained in repository-local staging."
+      },
+      "archive": {
+        "name": "VCMapFixes 2.3.rar",
+        "upstream_archive_name": "VCMapFixes_2.3.rar",
+        "format": "rar",
+        "version": "v2.3",
+        "download_url": "https://www.mediafire.com/file/dw09p34jw1mc1fn/VCMapFixes+2.3.rar/file",
+        "local_path": ".freebuff/foundry-archives/VCMapFixes 2.3.rar",
+        "reported_size": "18.96 MB",
+        "size": 19878582,
+        "sha256": "7ed7ed2befb0370c7db9b4426d474c2b99139245b548fd777ce8f1ffedba8fb2",
+        "inventory_sha256": "df71cee3402a930c9424534aedf03d650bf36c84337febe2632bbaaab21c7067",
+        "inventory_report": ".freebuff/foundry-real/registry/vc-map-fixes-inventory.json",
+        "import_allowlist": {
+          "mode": "exclude_exact",
+          "excluded_members": [
+            "Rocky24pl - YouTube.URL",
+            "models/gta3.img/Thumbs.db",
+            "models/Thumbs.db"
+          ]
+        },
+        "inventory": {
+          "entry_count": 789,
+          "file_count": 759,
+          "file_bytes": 54702403,
+          "classification_counts": {
+            "directory": 30,
+            "documentation": 1,
+            "loose": 46,
+            "rejected": 1,
+            "streamed": 709,
+            "unknown": 2
+          },
+          "safety": {
+            "status": "passed",
+            "error": null
+          },
+          "prohibited_members": [],
+          "excluded_members": [
+            "Rocky24pl - YouTube.URL",
+            "models/gta3.img/Thumbs.db",
+            "models/Thumbs.db"
+          ],
+          "unknown_members": [
+            "models/gta3.img/Thumbs.db",
+            "models/Thumbs.db"
+          ],
+          "whole_gta3_image_file": false,
+          "note": "models/gta3.img is a directory in this archive, not a replacement IMG file. Safety passes only with the exact three-member import allowlist."
+        },
+        "extraction": {
+          "status": "user_extracted",
+          "destination": null,
+          "note": "The user extracted the tree outside the repository; the real-import helper reads it without modifying it."
+        },
+        "inventory_report_sha256": "06604ecef895b9f0b93a0724f97614085d0b43490dd6c2ec620bbd10168ca654"
+      },
+      "notes": "Asset-only DFF/COL/IDE/IPL content. The Internet shortcut and both Thumbs.db files are excluded by exact path; no other member is allowlisted."
+    },
+    {
+      "id": "vrtp-xbox-lightmaps",
+      "name": "VRTP with Xbox Lightmaps",
+      "version": "v1.5.5",
+      "release_date": "2022-02-04",
+      "author": "MS",
+      "credits": [
+        "Dimzet13",
+        "ThePedro004",
+        "FireBurns",
+        "Treyarch",
+        "OjTrue",
+        "DingleMan",
+        "Rim",
+        "Arab",
+        "Killer_XD",
+        "Pequeno",
+        "zedouglinhas",
+        "ELTacoBanido",
+        "EduardoDev",
+        "HybridTheory",
+        "Radon",
+        "Kaz",
+        "Kalvin",
+        "Game Upscale community",
+        "TreeMarmot",
+        "NMKD",
+        "Miguel Ara\u00fajo",
+        "J\u00e9ssica Nat\u00e1lia",
+        "aap"
+      ],
+      "source_url": "https://www.mixmods.com.br/2022/02/vc-vrtp-texturas-hd-gta-vice-city/",
+      "target_slice": 1,
+      "state": "extracted_locked",
+      "acquisition": {
+        "method": "user_provided",
+        "verified_on": "2026-11-30",
+        "note": "The user supplied the complete single-part 7z and its extracted tree; no multi-volume handling is required."
+      },
+      "archive": {
+        "name": "VRTP_1.5.5.7z",
+        "format": "7z",
+        "version": "v1.5.5",
+        "download_url": "https://www.moddb.com/mods/vrtp-project/downloads/vrtp-155",
+        "local_path": null,
+        "reported_extracted_size": "2.73 GB",
+        "size": 968059162,
+        "sha256": "2eb854fadddd49bd2e1103a322b10dd8a82b458855b7b1d2ef5cc8e4663f495c",
+        "inventory_sha256": "3cdb77860062a299019bf2f75535ea4a01ad203c187c832bb345fc9aae230915",
+        "inventory_report": ".freebuff/foundry-real/registry/vrtp-xbox-lightmaps-inventory.json",
+        "inventory": {
+          "entry_count": 767,
+          "file_count": 763,
+          "file_bytes": 2687499607,
+          "classification_counts": {
+            "directory": 4,
+            "documentation": 3,
+            "streamed": 760
+          },
+          "safety": {
+            "status": "passed",
+            "error": null
+          },
+          "whole_gta3_image_file": false,
+          "note": "One 7z archive; 760 TXD files are streamed overlay candidates and three text files are documentation only."
+        },
+        "extraction": {
+          "status": "user_extracted",
+          "destination": null,
+          "note": "The user extracted the tree outside the repository; the real-import helper streams file metadata and hashes without loading payloads into memory."
+        },
+        "inventory_report_sha256": "21a3c06d340385e80578e00dbd1ce55f9adde4d7a76f7a1f9607599e8e483308",
+        "archive_status": "removed_by_user_after_verified_extraction"
+      },
+      "dependencies": [
+        "ViceMips",
+        "SkyGFX MatFX for Xbox lightmaps"
+      ],
+      "notes": "Acquired archive bytes, exact size, SHA-256, and deterministic inventory hash are locked. Runtime rendering dependencies remain separate tasks.",
+      "extracted": {
+        "inventory_report": ".freebuff/foundry-real/registry/vrtp-xbox-lightmaps-inventory.json",
+        "inventory_report_sha256": "21a3c06d340385e80578e00dbd1ce55f9adde4d7a76f7a1f9607599e8e483308",
+        "inventory_sha256": "3cdb77860062a299019bf2f75535ea4a01ad203c187c832bb345fc9aae230915",
+        "file_count": 763,
+        "file_bytes": 2687499607,
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "fixed-xbox-vehicles",
+      "name": "Fixed Xbox Vehicles",
+      "version": "v1.3",
+      "release_date": null,
+      "last_update": "2020-01-12",
+      "author": "MrFinger",
+      "credits": [
+        "MrFinger",
+        "Matt1010",
+        "Noskillx",
+        "Ash_735"
+      ],
+      "source_url": "https://gtaforums.com/topic/942192-vc-fixed-xbox-vehicles/",
+      "target_slice": 1,
+      "state": "archive_locked",
+      "acquisition": {
+        "method": "user_provided",
+        "verified_on": "2026-11-30",
+        "note": "The user supplied and extracted the v1.3 archive; the original locked RAR remains staged."
+      },
+      "archive": {
+        "name": "Fixed_Xbox_Vehs_1.3.rar",
+        "format": "rar",
+        "version": "v1.3",
+        "download_url": "https://drive.google.com/file/d/1wqUggAT4VJGW6RHJiXhft8Ni8uxe3N5v/view",
+        "direct_download_url": "https://drive.usercontent.google.com/download?id=1wqUggAT4VJGW6RHJiXhft8Ni8uxe3N5v&export=download&confirm=t",
+        "local_path": ".freebuff/foundry-archives/Fixed_Xbox_Vehs_1.3.rar",
+        "size": 34822164,
+        "sha256": "0f719f6fa4c51dd5ea65ed1c08f77bdf5b6d81154574dc2a10c1c31a746e308a",
+        "inventory_sha256": "2056a32a441dfb8be482804b31e4d1722f8a90a05e8191bb92942d19a38acb2f",
+        "inventory_report": ".freebuff/foundry-real/registry/fixed-xbox-vehicles-inventory.json",
+        "inventory": {
+          "entry_count": 246,
+          "file_count": 236,
+          "file_bytes": 72668115,
+          "classification_counts": {
+            "directory": 10,
+            "streamed": 236
+          },
+          "safety": {
+            "status": "passed",
+            "error": null
+          },
+          "whole_gta3_image_file": false,
+          "note": "Fixed Xbox Vehicles/gta3.img is a directory. Import only selected DFF/TXD members; never carry a replacement IMG file.",
+          "variant_name_collisions": {
+            "comet.dff": [
+              "Comet with PC style body and lights/comet.dff",
+              "Fixed Xbox Vehicles/gta3.img/comet.dff"
+            ],
+            "peren.dff": [
+              "Fixed Xbox Vehicles/gta3.img/peren.dff",
+              "III Xbox Perennial/peren.dff"
+            ],
+            "peren.txd": [
+              "Fixed Xbox Vehicles/gta3.img/peren.txd",
+              "III Xbox Perennial/peren.txd"
+            ],
+            "police.dff": [
+              "Fixed Xbox Vehicles/gta3.img/police.dff",
+              "Taxi and Police models with badges/police.dff"
+            ],
+            "police.txd": [
+              "Fixed Xbox Vehicles/gta3.img/police.txd",
+              "Taxi and Police models with badges/police.txd"
+            ],
+            "taxi.dff": [
+              "Fixed Xbox Vehicles/gta3.img/taxi.dff",
+              "Taxi and Police models with badges/taxi.dff"
+            ]
+          }
+        },
+        "extraction": {
+          "status": "user_extracted",
+          "destination": null,
+          "note": "The user extracted the tree outside the repository; the earlier local 7-Zip method failure is superseded for this import."
+        },
+        "inventory_report_sha256": "aa6a4de7a720f8cb73e30698b7455411feadb9f035cc5c7ac731082973c57a84"
+      }
+    },
+    {
+      "id": "hd-tommy-clothes",
+      "name": "HD Tommy Clothes",
+      "version": "unversioned latest upload",
+      "release_date": "2017-01-16",
+      "author": "Forever L",
+      "uploader": "spartaque12",
+      "credits": [
+        "Forever L",
+        "spartaque12"
+      ],
+      "source_url": "https://libertycity.net/files/gta-vice-city/101794-hd-tommy-clothes.html",
+      "target_slice": 1,
+      "state": "archive_locked",
+      "acquisition": {
+        "method": "user_provided",
+        "verified_on": "2026-11-30",
+        "note": "The user supplied and extracted the LibertyCity-linked MediaFire mirror; its identity remains distinct from the primary file."
+      },
+      "archive": {
+        "name": "HD Tommy.rar",
+        "upstream_archive_name": "1484535902_hd-tommy.rar",
+        "format": "rar",
+        "version": "unversioned latest upload",
+        "download_url": "https://libertycity.net/index.php?do=files&op=showfile&mirror=2&lid=101794",
+        "acquired_from": "LibertyCity's linked MediaFire mirror",
+        "local_path": ".freebuff/foundry-archives/HD Tommy.rar",
+        "reported_size": "38.28 MB",
+        "size": 40136873,
+        "sha256": "11324457b62457c76beaecd7685b62b2fdd834dd6a7c4e9381d1ca7bc6169c7e",
+        "inventory_sha256": "999e0c5e6f305ffce8b33813f2d3a31305c72f08ef610bb24287c211bc9ba447",
+        "inventory_report": ".freebuff/foundry-real/registry/hd-tommy-clothes-inventory.json",
+        "primary_published_size": 40137038,
+        "primary_published_sha256": "c51bb3908928d420d5f2d0bfa5b67cbc1e2054154f12a1360b78c57337b92b70",
+        "identity_note": "The linked MediaFire mirror is 40,136,873 bytes and has a different SHA-256 from LibertyCity's primary 40,137,038-byte file. The acquired mirror is locked explicitly; it is not represented as the primary file.",
+        "non_streamed_source_artwork": [
+          "models/generic/player.bmp"
+        ],
+        "inventory": {
+          "entry_count": 43,
+          "file_count": 40,
+          "file_bytes": 121228390,
+          "classification_counts": {
+            "directory": 3,
+            "streamed": 39,
+            "unknown": 1
+          },
+          "safety": {
+            "status": "passed",
+            "error": null
+          },
+          "unknown_members": [
+            "HQ_tommy/models/generic/player.bmp"
+          ]
+        },
+        "extraction": {
+          "status": "user_extracted",
+          "destination": null,
+          "note": "The user extracted the tree outside the repository; models/generic/player.bmp is retained as non-streamed source artwork only."
+        },
+        "inventory_report_sha256": "791233ef7e1b735458dd1c5a6c4d1ec92c3f41a9f186143eb2064aaee121b462",
+        "unknown_members": [
+          "models/generic/player.bmp"
+        ]
+      }
+    },
+    {
+      "id": "upscaled-ped-textures",
+      "name": "Upscaled Ped Textures",
+      "version": "unversioned latest upload",
+      "release_date": "2022-04-09",
+      "author": "Firefly/Vagalume",
+      "uploader": "RyanGosling",
+      "credits": [
+        "Firefly/Vagalume",
+        "RyanGosling"
+      ],
+      "source_url": "https://libertycity.net/files/gta-vice-city/173030-upscaled-ped-textures.html",
+      "target_slice": 1,
+      "state": "archive_locked",
+      "acquisition": {
+        "method": "user_provided",
+        "verified_on": "2026-11-30",
+        "note": "The user supplied and extracted the archive. Its measured size differs from the published byte count by 50 bytes, while the published SHA-256 matches exactly."
+      },
+      "archive": {
+        "name": "gta-vice-city-upscaled-ped-textures_1649488319_840624.7z",
+        "format": "7z",
+        "version": "unversioned latest upload",
+        "download_url": "https://libertycity.net/index.php?do=files&op=showfile&v2=0&lid=173030",
+        "local_path": ".freebuff/foundry-archives/gta-vice-city-upscaled-ped-textures_1649488319_840624.7z",
+        "published_size": 43132335,
+        "published_sha256": "82a2c946415196a40cdf12ca9c349a3cf2b0993b74f80a9fedb7f063012612db",
+        "size": 43132285,
+        "sha256": "82a2c946415196a40cdf12ca9c349a3cf2b0993b74f80a9fedb7f063012612db",
+        "size_discrepancy": {
+          "published_minus_measured": 50,
+          "note": "The uploader page reports 43,132,335 bytes; the acquired archive measures 43,132,285 bytes, a 50-byte discrepancy. The matching published SHA-256 preserves identity."
+        },
+        "inventory_sha256": "08089617d940f261efc593a5bde50e4c14529f582066d1ff3b4d2292679d8c0c",
+        "inventory_report": ".freebuff/foundry-real/registry/upscaled-ped-textures-inventory.json",
+        "inventory": {
+          "entry_count": 209,
+          "file_count": 208,
+          "file_bytes": 97914048,
+          "classification_counts": {
+            "directory": 1,
+            "streamed": 208
+          },
+          "safety": {
+            "status": "passed",
+            "error": null
+          },
+          "whole_gta3_image_file": false,
+          "note": "All 208 files are pedestrian TXD overlay candidates."
+        },
+        "extraction": {
+          "status": "user_extracted",
+          "destination": null,
+          "note": "The user extracted the tree outside the repository; the real-import helper reads it without modifying it."
+        },
+        "inventory_report_sha256": "c18a59cebba17eb23fe829a835658c9d191ab2cce47e7d67987f43ce1af95759"
+      },
+      "notes": "Measured size, matching published SHA-256, and deterministic inventory hash are locked; the 50-byte published-size discrepancy is recorded without changing identity.",
+      "extracted": {
+        "inventory_report": ".freebuff/foundry-real/registry/upscaled-ped-textures-inventory.json",
+        "inventory_report_sha256": "c18a59cebba17eb23fe829a835658c9d191ab2cce47e7d67987f43ce1af95759",
+        "inventory_sha256": "08089617d940f261efc593a5bde50e4c14529f582066d1ff3b4d2292679d8c0c",
+        "file_count": 208,
+        "file_bytes": 97914048,
+        "verified_at": "2026-11-30"
+      }
+    },
+    {
+      "id": "vicemips",
+      "name": "ViceMips",
+      "version": "v1.1 Fixed",
+      "page_updated": "2025-05-11",
+      "author": "DK",
+      "credits": [
+        "DK"
+      ],
+      "source_url": "https://www.mixmods.com.br/2016/11/vc-vicemips-mip-mapping-para-gta-vice-city/",
+      "target_slice": 1,
+      "state": "source_locked",
+      "archive": {
+        "name": "ViceMips_byDK.asi",
+        "format": "asi",
+        "version": "v1.1 Fixed",
+        "download_url": "https://www.mixmods.com.br/2016/11/vc-vicemips-mip-mapping-para-gta-vice-city/",
+        "size": null,
+        "sha256": null,
+        "inventory_sha256": null
+      },
+      "notes": "Native mip-generation/sampling behavior is implemented in reVC. The ASI is not acquired or executed."
+    },
+    {
+      "id": "sharp-trails",
+      "name": "Sharp Trails",
+      "version": "v2.0a",
+      "release_date": "2020-08-11",
+      "commit": "a0297a77df70e958d4b2e7d666da28a6cb0b3654",
+      "author": "aap",
+      "credits": [
+        "aap"
+      ],
+      "license": "MIT",
+      "source_url": "https://github.com/aap/sharptrails",
+      "target_slice": 3,
+      "state": "source_locked",
+      "archive": {
+        "name": "sharptrails-a0297a77df70e958d4b2e7d666da28a6cb0b3654.zip",
+        "format": "zip",
+        "version": "v2.0a",
+        "download_url": "https://codeload.github.com/aap/sharptrails/zip/a0297a77df70e958d4b2e7d666da28a6cb0b3654",
+        "size": null,
+        "sha256": null,
+        "inventory_sha256": null
+      }
+    },
+    {
+      "id": "skygfx",
+      "name": "SkyGFX",
+      "version": "v3.0b",
+      "release_date": "2020-08-11",
+      "commit": "bfc5ab40899c5ea082859537ed6a545364ea97e9",
+      "author": "aap",
+      "credits": [
+        "aap"
+      ],
+      "source_url": "https://github.com/aap/skygfx_vc",
+      "target_slice": 4,
+      "state": "source_locked",
+      "archive": {
+        "name": "skygfx_vc-bfc5ab40899c5ea082859537ed6a545364ea97e9.zip",
+        "format": "zip",
+        "version": "v3.0b",
+        "download_url": "https://codeload.github.com/aap/skygfx_vc/zip/bfc5ab40899c5ea082859537ed6a545364ea97e9",
+        "size": null,
+        "sha256": null,
+        "inventory_sha256": null
+      },
+      "notes": "MatFX/water/Neo/post-FX delivery continues in Slice 5."
+    },
+    {
+      "id": "project2dfx",
+      "name": "Project2DFX",
+      "version": "current master baseline",
+      "commit": "0d16c6bb155f4a5fee55f9e82d03c9f343db2324",
+      "author": "ThirteenAG",
+      "credits": [
+        "ThirteenAG"
+      ],
+      "license": "GPL-3.0",
+      "source_url": "https://github.com/ThirteenAG/III.VC.SA.IV.Project2DFX",
+      "target_slice": 6,
+      "state": "source_locked",
+      "archive": {
+        "name": "III.VC.SA.IV.Project2DFX-0d16c6bb155f4a5fee55f9e82d03c9f343db2324.zip",
+        "format": "zip",
+        "version": "current master baseline",
+        "download_url": "https://codeload.github.com/ThirteenAG/III.VC.SA.IV.Project2DFX/zip/0d16c6bb155f4a5fee55f9e82d03c9f343db2324",
+        "size": null,
+        "sha256": null,
+        "inventory_sha256": null
+      },
+      "windows_invariant": "[VCLIMITS] MemoryAvailable=auto; never 2048."
+    },
+    {
+      "id": "vice-city-neons",
+      "name": "Vice City Neons",
+      "version": "v5/current master",
+      "commit": "9839264a74c7822c5620a1089bca29acbc112773",
+      "author": "ThirteenAG",
+      "credits": [
+        "ThirteenAG"
+      ],
+      "license": "GPL-3.0",
+      "source_url": "https://github.com/ThirteenAG/ViceCityNeons",
+      "target_slice": 7,
+      "state": "source_locked",
+      "archive": {
+        "name": "ViceCityNeons-9839264a74c7822c5620a1089bca29acbc112773.zip",
+        "format": "zip",
+        "version": "v5/current master",
+        "download_url": "https://codeload.github.com/ThirteenAG/ViceCityNeons/zip/9839264a74c7822c5620a1089bca29acbc112773",
+        "size": null,
+        "sha256": null,
+        "inventory_sha256": null
+      }
+    },
+    {
+      "id": "particleex",
+      "name": "ParticleEx",
+      "version": "1.1b",
+      "release_date": "2026-09-26",
+      "commit": "0f02ea63c09e5a07f92d5e05783e26249a917102",
+      "author": "Fire-Head",
+      "credits": [
+        "Fire-Head"
+      ],
+      "source_url": "https://github.com/Fire-Head/ParticleEx",
+      "target_slice": 8,
+      "state": "source_locked",
+      "archive": {
+        "name": "ParticleEx-0f02ea63c09e5a07f92d5e05783e26249a917102.zip",
+        "format": "zip",
+        "version": "1.1b",
+        "download_url": "https://codeload.github.com/Fire-Head/ParticleEx/zip/0f02ea63c09e5a07f92d5e05783e26249a917102",
+        "size": null,
+        "sha256": null,
+        "inventory_sha256": null
+      }
+    },
+    {
+      "id": "menu-map",
+      "name": "Menu Map",
+      "version": "v0.120",
+      "release_date": "2023-05-06",
+      "commit": "5d61dcdb39fba5194750eab7f9b448e0218726ba",
+      "author": "gennariarmando",
+      "credits": [
+        "gennariarmando"
+      ],
+      "source_url": "https://github.com/gennariarmando/menu-map",
+      "target_slice": 2,
+      "state": "source_locked",
+      "archive": {
+        "name": "menu-map-v0.120.zip",
+        "format": "zip",
+        "version": "v0.120",
+        "download_url": "https://codeload.github.com/gennariarmando/menu-map/zip/5d61dcdb39fba5194750eab7f9b448e0218726ba",
+        "size": 1875749,
+        "sha256": "029b680a0115ecd35b5c9cffb984dd8138bad18171309741388a38f8cb539806",
+        "inventory_sha256": "6d2461e2ee099030d744943de268c3030c6d14b9ae681a4dc5e4612f20ec274f",
+        "local_path": ".freebuff/foundry-archives/menu-map-v0.120.zip",
+        "member_count": 61
+      },
+      "acquired_at": "2026-12-02",
+      "notes": "Source zip is locked locally (size, SHA-256, inventory hash) and only the C++ sources were read; the archive also carries premake5.exe and premake5.bat, so it is never extracted by the safe extractor or executed."
+    },
+    {
+      "id": "ps2-hd-sounds",
+      "name": "PS2 HD Sounds for PC",
+      "version": "Prepared VC pack v1.4",
+      "release_date": "2021-07-12",
+      "page_updated": "2022-05-14",
+      "author": "Silent, Sergeanur, Ash",
+      "credits": [
+        "Silent",
+        "Sergeanur",
+        "Ash",
+        "J\u00e9ssica Nat\u00e1lia"
+      ],
+      "source_url": "https://libertycity.net/files/gta-vice-city/160856-vc-vbdec-hd-sound-from-ps2-on-pc.html",
+      "target_slice": 9,
+      "state": "source_locked",
+      "archive": {
+        "name": null,
+        "name_status": "Archive filename is not stated in the approved context.",
+        "format": null,
+        "version": "Prepared VC pack v1.4",
+        "download_url": "https://libertycity.net/files/gta-vice-city/160856-vc-vbdec-hd-sound-from-ps2-on-pc.html",
+        "reported_size": "1.08 GB",
+        "size": null,
+        "sha256": null,
+        "inventory_sha256": null
+      },
+      "source_references": [
+        {
+          "name": "VBDec",
+          "version": "1.0",
+          "commit": "f5ee459900fe1bb1c9685b54263ee24893cda721",
+          "license": "MIT",
+          "source_url": "https://github.com/CookiePLMonster/VBdec",
+          "download_url": "https://codeload.github.com/CookiePLMonster/VBdec/zip/f5ee459900fe1bb1c9685b54263ee24893cda721"
+        },
+        {
+          "name": "Audio Samples",
+          "version": "1.0",
+          "commit": "943754f038831fa0751eed51f433490f886853de",
+          "license": "MIT",
+          "source_url": "https://github.com/CookiePLMonster/audio-samples",
+          "download_url": "https://codeload.github.com/CookiePLMonster/audio-samples/zip/943754f038831fa0751eed51f433490f886853de"
+        }
+      ],
+      "notes": "Only local data/stream tooling is in scope; no original-game binary is shipped."
+    },
+    {
+      "id": "eax-alchemy-fix",
+      "name": "EAX Alchemy Fix",
+      "version": "v2.0",
+      "release_date": "2017-04-28",
+      "author": "Verokster",
+      "credits": [
+        "Verokster"
+      ],
+      "source_url": "https://www.mixmods.com.br/2022/01/iii-vc-eax-alchemy-fix/",
+      "target_slice": 9,
+      "state": "source_locked",
+      "artifact_required": false,
+      "archive": {
+        "name": null,
+        "name_status": "No binary artifact is required for native verification.",
+        "format": null,
+        "version": "v2.0",
+        "download_url": "https://www.mixmods.com.br/2022/01/iii-vc-eax-alchemy-fix/",
+        "size": null,
+        "sha256": null,
+        "inventory_sha256": null
+      },
+      "notes": "Verification only: inspect reVC's existing OpenAL EAX3/EFX path. Do not port or execute the ALchemy binary."
+    },
+    {
+      "id": "4gb-patch",
+      "name": "4GB Patch",
+      "version": "1.0.0.1",
+      "release_date": "2007-11-29",
+      "author": "NTCore",
+      "credits": [
+        "NTCore"
+      ],
+      "source_url": "https://ntcore.com/4gb-patch/",
+      "target_slice": null,
+      "state": "not_applicable",
+      "archive": null,
+      "reason": "The native reVC executable is 64-bit; the 32-bit 4GB Patch has no artifact to acquire."
+    },
+    {
+      "id": "hq-vice-city-radar",
+      "name": "HQ Vice City Radar",
+      "version": "v1.00",
+      "release_date": "2009-06-02",
+      "author": "yojo2",
+      "credits": [
+        "yojo2"
+      ],
+      "source_url": "https://www.gtagarage.com/mods/show.php?id=6585",
+      "target_slice": 2,
+      "state": "archive_locked",
+      "archive": {
+        "name": "hq-vice-city-radar-v1.00.zip",
+        "format": "zip",
+        "version": "v1.00",
+        "download_url": "https://www.gtagarage.com/mods/download.php?f=7712",
+        "reported_size": 366896,
+        "size": 366896,
+        "sha256": "9f254bc8fd4201781bc89a12f3cfc55d4a59e7b1f65910948e115be319e339a7",
+        "inventory_sha256": "572e333cd6af020605bd1043337a9ece61edc59454134ca4174f939e7c09311a",
+        "local_path": ".freebuff/foundry-archives/hq-vice-city-radar-v1.00.zip",
+        "member_count": 66
+      },
+      "acquired_at": "2026-12-02"
+    },
+    {
+      "id": "hud-map-icons",
+      "name": "HUD Map Icons",
+      "version": "current original release",
+      "last_update": "2025-06-10",
+      "author": "RRT94",
+      "credits": [
+        "RRT94",
+        "Matt1010"
+      ],
+      "source_url": "https://gtaforums.com/topic/997766-iiivcsade-hud-icons/",
+      "target_slice": 2,
+      "state": "archive_locked",
+      "archive": {
+        "name": "hud-map-icons-current.rar",
+        "format": "rar",
+        "version": "current original release",
+        "download_url": "https://drive.google.com/file/d/1dBNYveuTEaXngNHti0XDWv6kH2qmMUc2/view",
+        "size": 1101608,
+        "sha256": "b351b8512e2551bac2813499c8816c2cf0994473844103d0ff60d9ae7e0597ac",
+        "inventory_sha256": "1a18ae2e8e513760e524c4044e420c4af816a4f54a1741a4265907d668784aaa",
+        "local_path": ".freebuff/foundry-archives/hud-map-icons-current.rar",
+        "member_count": 167
+      },
+      "notes": "Use the current original release, not the gist's undated combined HUD/weapon ZIP.",
+      "acquired_at": "2026-12-02"
+    },
+    {
+      "id": "vc-weapon-icons",
+      "name": "VC Weapon Icons",
+      "version": "current original release",
+      "release_date": "2024-07-12",
+      "author": "RRT94",
+      "credits": [
+        "RRT94",
+        "Matt1010",
+        "Kalvin",
+        "Tomasak"
+      ],
+      "source_url": "https://gtaforums.com/topic/997708-vc-weapon-icons/",
+      "target_slice": 2,
+      "state": "archive_locked",
+      "archive": {
+        "name": "vc-weapon-icons-current.rar",
+        "format": "rar",
+        "version": "current original release",
+        "download_url": "https://drive.google.com/file/d/1diLdfT9Fc3R-XM6cIZU2gt9vC6bubKZE/view",
+        "size": 6299423,
+        "sha256": "5626b6ef0d1a69cfe947d06989ee2de46eee4207f274cd2a9484e84be11c11bc",
+        "inventory_sha256": "5c7786f25485a7c7c2799d14422aca0c22d00dab4cfcded040ea7bea44b36968",
+        "local_path": ".freebuff/foundry-archives/vc-weapon-icons-current.rar",
+        "member_count": 201
+      },
+      "notes": "Use the current original release, not the gist's undated combined HUD/weapon ZIP.",
+      "acquired_at": "2026-12-02"
+    },
+    {
+      "id": "hd-fonts",
+      "name": "HD Fonts",
+      "version": "unversioned latest upload",
+      "release_date": "2013-07-24",
+      "author": "gunnery18",
+      "credits": [
+        "gunnery18"
+      ],
+      "source_url": "https://libertycity.net/files/gta-vice-city/61413-hd-fonts.html",
+      "target_slice": 2,
+      "state": "archive_locked",
+      "archive": {
+        "name": "1374669293_vc_new_hd_fonts.zip",
+        "upstream_archive_name": "1374669293_vc_new_hd_fonts.zip",
+        "format": "zip",
+        "version": "unversioned latest upload",
+        "download_url": "https://libertycity.net/files/gta-vice-city/61413-hd-fonts.html",
+        "reported_size": 361947,
+        "size": 361947,
+        "sha256": "5254b15cdb42511bc24330f0ac6f672ba5a4ab2cbfd8bad8ba74df183bf72fdf",
+        "local_path": ".freebuff/foundry-archives/hd-fonts-v1.zip",
+        "member_count": 4
+      },
+      "acquisition": {
+        "method": "user_provided",
+        "verified_on": "2026-12-02",
+        "note": "User downloaded the HD Fonts archive via browser. Contains fonts.txd (5,243,176 bytes), used as the HD fonts dictionary."
+      },
+      "acquired_at": "2026-12-02"
+    },
+    {
+      "id": "fronten1-hq-fix",
+      "name": "fronten1 in High Quality Fix",
+      "version": "fix release",
+      "release_date": "2018-05-24",
+      "author": "Joel_Alkosso",
+      "credits": [
+        "Joel_Alkosso"
+      ],
+      "source_url": "https://libertycity.net/files/gta-vice-city/117389-fronten1-in-high-quality-fix.html",
+      "target_slice": 2,
+      "state": "archive_locked",
+      "archive": {
+        "name": "1527160294_1527151642_fronten1-fix.zip",
+        "upstream_archive_name": "1527160294_1527151642_fronten1-fix.zip",
+        "format": "zip",
+        "version": "fix release",
+        "download_url": "https://libertycity.net/files/gta-vice-city/117389-fronten1-in-high-quality-fix.html",
+        "reported_size": "about 1.01 MB",
+        "size": 1063895,
+        "sha256": "7b1b8328915f9160d2d45e0e6296e7e65b9ea36c842550984000817707757178",
+        "local_path": ".freebuff/foundry-archives/fronten1-hq-fix-v1.zip",
+        "member_count": 14
+      },
+      "acquisition": {
+        "method": "user_provided",
+        "verified_on": "2026-12-02",
+        "note": "User downloaded the fix release via browser. The fix zip contains New fix/fronten1.txd (2,363,816 bytes), used as the HD fronten1 dictionary; the Original/ variant is not used."
+      },
+      "acquired_at": "2026-12-02"
+    }
+  ]
+}

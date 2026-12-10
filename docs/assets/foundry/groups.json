@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "sector_size": 2048,
+  "max_images": 8,
+  "manifest_order": [
+    "foundry-base",
+    "loose-only",
+    "foundry-world",
+    "foundry-models",
+    "foundry-ui",
+    "foundry-audio"
+  ],
+  "groups": {
+    "foundry-base": {
+      "description": "One reversible consolidation of the existing overlay-only mods.",
+      "source_policy": "snapshot.overlay_pairs",
+      "duplicate_policy": "later_declared_source_wins",
+      "allowed_classifications": [
+        "streamed"
+      ],
+      "sector_size": 2048,
+      "baseline_inventory": {
+        "source_entry_count": 54,
+        "unique_name_count": 52,
+        "sources": {
+          "firetruck": [
+            "FIRETRUK.DFF",
+            "FIRETRUK.TXD"
+          ],
+          "vehicles": [
+            "ADMIRAL.DFF",
+            "ADMIRAL.TXD",
+            "AMBULAN.DFF",
+            "AMBULAN.TXD",
+            "ANGEL.DFF",
+            "ANGEL.TXD",
+            "BAGGAGE.DFF",
+            "BAGGAGE.TXD",
+            "BANSHEE.DFF",
+            "BANSHEE.TXD",
+            "BLISTAC.DFF",
+            "CHEETAH.DFF",
+            "CHEETAH.TXD",
+            "COMET.DFF",
+            "DELUXO.DFF",
+            "FBICAR.DFF",
+            "FBICAR.TXD",
+            "FBIRANCH.DFF",
+            "FBIRANCH.TXD",
+            "FREEWAY.DFF",
+            "FREEWAY.TXD",
+            "GREENWOO.DFF",
+            "IDAHO.DFF",
+            "IDAHO.TXD",
+            "INFERNUS.DFF",
+            "INFERNUS.TXD",
+            "PATRIOT.DFF",
+            "PATRIOT.TXD",
+            "PCJ600.DFF",
+            "PCJ600.TXD",
+            "PHEONIX.DFF",
+            "POLICE.DFF",
+            "POLICE.TXD",
+            "RANCHER.DFF",
+            "RHINO.DFF",
+            "SABRE.DFF",
+            "SABRE.TXD",
+            "SABRETUR.DFF",
+            "SABRETUR.TXD",
+            "SENTINEL.DFF",
+            "SENTXS.DFF",
+            "STINGER.DFF",
+            "TAXI.DFF",
+            "TAXI.TXD",
+            "VICECHEE.DFF",
+            "VICECHEE.TXD"
+          ],
+          "stockpolice": [
+            "POLICE.DFF",
+            "POLICE.TXD"
+          ],
+          "jpvercetti": [
+            "PGAJP.DFF",
+            "PGAJP.TXD",
+            "PGBJP.DFF",
+            "PGBJP.TXD"
+          ]
+        },
+        "collision_winners": {
+          "POLICE.DFF": "stockpolice",
+          "POLICE.TXD": "stockpolice"
+        }
+      }
+    },
+    "foundry-world": {
+      "description": "Map fixes, VRTP textures and lightmaps, and Vice City Neons.",
+      "sources": [
+        "vc-map-fixes",
+        "vrtp-xbox-lightmaps",
+        "vice-city-neons"
+      ],
+      "allowed_classifications": [
+        "streamed",
+        "loose"
+      ],
+      "requires_conflict_report": true,
+      "duplicate_policy": "reject",
+      "sector_size": 2048,
+      "collision_policy": {
+        "identical_sha256": "identical",
+        "dff": "vc-map-fixes",
+        "col": "vc-map-fixes",
+        "ide": "vc-map-fixes",
+        "ipl": "vc-map-fixes",
+        "dat": "vc-map-fixes",
+        "txd": "vrtp-xbox-lightmaps",
+        "lightmap": "vrtp-xbox-lightmaps",
+        "unknown": "unresolved"
+      }
+    },
+    "foundry-models": {
+      "description": "Fixed Xbox Vehicles, HD Tommy Clothes, and Upscaled Ped Textures.",
+      "sources": [
+        "fixed-xbox-vehicles",
+        "hd-tommy-clothes",
+        "upscaled-ped-textures"
+      ],
+      "source_precedence": [
+        "fixed-xbox-vehicles",
+        "hd-tommy-clothes",
+        "upscaled-ped-textures"
+      ],
+      "allowed_classifications": [
+        "streamed"
+      ],
+      "duplicate_policy": "reject",
+      "sector_size": 2048
+    },
+    "foundry-ui": {
+      "description": "HQ radar, HUD and weapon icons, HD fonts, and fronten1.",
+      "sources": [
+        "hq-vice-city-radar",
+        "hud-map-icons",
+        "vc-weapon-icons",
+        "hd-fonts",
+        "fronten1-hq-fix"
+      ],
+      "source_precedence": [
+        "hq-vice-city-radar",
+        "hud-map-icons",
+        "vc-weapon-icons",
+        "hd-fonts",
+        "fronten1-hq-fix"
+      ],
+      "allowed_classifications": [
+        "streamed",
+        "loose"
+      ],
+      "duplicate_policy": "reject",
+      "sector_size": 2048
+    },
+    "foundry-audio": {
+      "description": "Local PS2-derived audio streams and sample banks; no stock audio is redistributed.",
+      "sources": [
+        "ps2-hd-sounds"
+      ],
+      "allowed_classifications": [
+        "audio"
+      ],
+      "duplicate_policy": "reject",
+      "sector_size": 2048
+    }
+  }
+}

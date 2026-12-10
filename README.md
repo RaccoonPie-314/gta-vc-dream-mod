@@ -179,7 +179,6 @@ PedModel = -1
 RideZone = -1
 RideStyle = 0
 NoStrafe = 0
-CopPistol = 0
 WeaponRecovery = 1
 ManualReload = 1
 CopCrouchCover = 1
@@ -240,8 +239,7 @@ hotkey; no slot ships bound to a pad button.
 | `bVCModLockOnLatch` | off | Aim button latches: one two-finger press locks on and stays, the next releases |
 | `bVCModNeverWanted` | off | Wanted level is forced back to 0 every frame |
 | `nVCModAdrenalineMode` (key `Adrenaline`) | 0 | One row cycling `OFF` → `NORMAL` → `SLOW-MO`: reproduces the native adrenaline pill without picking it up. `NORMAL` keeps every effect and leaves the world at full speed with the legs at their normal rate; `SLOW-MO` adds the native `SetTimeScale(1/3)`. An old ini's `AdrenalineSlowMo` key is folded into the mode once and then dropped |
-| `nVCModPedModel` | -1 | Character to wear, as a model index; `-1` is Tommy |
-| `bVCModCopPistol` | off | Two-handed colt hold using the cop's own fire, aim and stance clips. Left out of ALL ON/OFF so it cannot come on during other testing |
+| `nVCModPedModel` | -1 | Character to wear, as a model index; `-1` is Tommy. Police bodies use the native two-hand Colt clip automatically |
 | `bVCModWeaponRecovery` | on | After a burst while still aiming, the fire clip plays out its authored tail — the same lowering an NPC runs — and the lowered pose becomes the hold until the next shot. Every firearm clip has one; the two-hand colt keeps its own path |
 | `bVCModAimWalk` | on | A locked-on target no longer roots the player. Any gun walks — the parked aim pose fades out while he moves and comes back when he stops — while the shot and its recovery tail still plant him, so the lowering lands before the walk starts |
 | `nVCModRideZone` | -1 | Where the NPC driver goes: `-1` cruises with traffic, otherwise a map zone from the destination list |

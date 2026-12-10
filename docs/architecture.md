@@ -151,8 +151,12 @@ not `now > since + threshold`. Release model requests when the feature is done.
 
 Mods live under `mods/<name>/`, listed in `mods.ini`. Later lines win, so the
 order is data. Overlays are built with `scripts/mk-overlay.py`; do not hand-edit
-`.dir`/`.img`. No machine paths, drive letters or bundle paths in mod code.
-Public packages carry no Rockstar data.
+`.dir`/`.img`. A Foundry overlay whose models come from more than one source needs
+`scripts/foundry_txd_union.py` over the unpacked members before that build: a TXD
+collision keeps one whole dictionary, and the engine resolves a texture only from
+the model's own dictionary plus `GENERIC`, so every name only the losing dictionary
+carried renders untextured. No machine paths, drive letters or bundle paths in mod
+code. Public packages carry no Rockstar data.
 
 ### 13. Logging
 
