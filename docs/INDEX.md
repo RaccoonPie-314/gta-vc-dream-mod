@@ -247,6 +247,11 @@ Symptom → cause → durable rule. Open the linked handoff for detail.
 - Radio silence = missing ADF data (restored); Flash FM's scrubbed
   track lives only in a local overlay, never shipped.
   (`2026-11-14-radio-adf-restore`, `2026-11-19-billie-jean-flash-fm`)
+- An appended ADF is not heard even when it loads: the stock first-frame
+  LAME `Info` tag still declares the old frame/byte count, `mpg123_length`
+  reports the stock length, and `m_aTracks[].m_nLength` wraps before the
+  new audio. Rebuild as one encode (correct tag) and place the track at a
+  `NewGameRadioTimers` slot. (`2026-12-11-billie-jean-rebuild`)
 - Cutscene `<KEY> missing` text is stock Rockstar table gaps.
   (`2026-11-16-cutscene-subtitles`)
 - Patch/bootstrap failures and Dock-pin-to-build-tree: see Rebuild.
@@ -309,6 +314,7 @@ Symptom → cause → durable rule. Open the linked handoff for detail.
 | 12-05 | `foundry-txd-union`, `mod-load-order-audit`, `foundry-panel-section`, `neons-verified`, `news-chopper-no-clothes-reset`, `ps2-bank-validator` | Union 53→3; HUD merge + cap; panel section; Neons 120/120; chopper; bank validator. |
 | 12-06–09 | `airport-fort-baxter-fix`, `airport-terminal-parts`, `airport-fort-baxter-slabs` | Union live, slabs persist; extras removal reverted; geometry dropped. |
 | 12-10 | `island-lod-double`, `drive-free-cam-toggle`, `mods-backup`, `cloud-backup-docs-index`, `final-audit` | 1 cm merge fix; switch + patch packaging; mods backup local+cloud; docs INDEX; reader-less pins (EMPIRE/GANG HUNT/1ST PERSON) fixed + guard test. |
+| 12-11 | `billie-jean-rebuild` | Appended ADF encodes inherit the stock LAME `Info` length → engine measured 55:34; rebuild as one encode with the song at the 7:32 new-game slot. |
 
 Plans/specs: SWAT chase P0/P1a, crew, gang faction, NPC full-AI, body
 banking, CALL GANG, autodrive+speedlimit, player-walk, stock combat,

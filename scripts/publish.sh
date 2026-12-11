@@ -48,6 +48,24 @@ cat > "$stage/repo/UPSTREAM.md" <<EOF
 # Where this came from
 
 Built against [$UPSTREAM_URL]($UPSTREAM_URL), branch \`$BRANCH\`, commit \`$PIN\`.
+
+Rendering source locks:
+
+- **ViceMips v1.1 Fixed** — DK. [Release](https://github.com/DK22Pac/ViceMips/releases/tag/v1.1),
+  source commit \`9b2fdf898c775575316db83fdea89140468a4b54\`.
+  \`ViceMips_v1.1.zip\`: 54,669 bytes,
+  SHA-256 \`36451d14e8404dca39779aef7aaa605e0652619382333183e0d33398562fbc66\`.
+  \`ViceMips_byDK.asi\`: 98,304 bytes,
+  SHA-256 \`e6c7d59926296100379cd6c1e893526447112c73f09c1a3b84fab8d1af47506f\`.
+  Acquired from the official GitHub release after the MixMods page returned a
+  browser-verification challenge; the ASI was inventoried and hashed, never run.
+- **Sharp Trails v2.0a** — aap; MIT; source commit
+  \`a0297a77df70e958d4b2e7d666da28a6cb0b3654\`.
+  [Source](https://github.com/aap/sharptrails/tree/a0297a77df70e958d4b2e7d666da28a6cb0b3654).
+- **SkyGFX** — aap; source commit
+  \`bfc5ab40899c5ea082859537ed6a545364ea97e9\`.
+  [Source](https://github.com/aap/skygfx_vc/tree/bfc5ab40899c5ea082859537ed6a545364ea97e9).
+
 Mod commits on top of it:
 
 $MOD
