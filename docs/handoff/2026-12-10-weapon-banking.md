@@ -5,7 +5,7 @@ Repo: `vc-mod/reVC`, branch `vcmods`, HEAD `fbe8b60a`
 Installed: yes — `scripts/install.sh` into `~/Games/VC/reVC.app` with no
 session running (`pgrep` empty). Installed binary carries the
 `VCMOD weapon bank:` log string.
-Commits: none. Everything below is uncommitted by design.
+Commits: shipped in `e274514d`; the design and behaviour notes below are still accurate.
 
 ## What shipped
 
