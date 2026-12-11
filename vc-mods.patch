@@ -2930,10 +2930,10 @@ index 28fa9cc5..f9c80e49 100644
  
  #ifdef NEW_RENDERER
 diff --git a/src/core/re3.cpp b/src/core/re3.cpp
-index d16088fb..fa3c0e34 100644
+index d16088fb..f0b26dc3 100644
 --- a/src/core/re3.cpp
 +++ b/src/core/re3.cpp
-@@ -32,6 +32,49 @@
+@@ -32,6 +32,50 @@
  #include "PlayerPed.h"
  #include "Radar.h"
  #include "debugmenu.h"
@@ -2943,6 +2943,7 @@ index d16088fb..fa3c0e34 100644
 +#include "vcmodganghunt.h"
 +#include "vcmodstreetwar.h"
 +#include "vcmodgangweapon.h"
++#include "vcmodweaponbank.h"
 +#include "vcmodammo.h"
 +#include "vcmodcombat.h"
 +#include "vcmodcharacter.h"
@@ -2983,7 +2984,7 @@ index d16088fb..fa3c0e34 100644
  #include "Frontend.h"
  #include "WaterLevel.h"
  #include "main.h"
-@@ -355,6 +398,31 @@ void StoreIni(const char *cat, const char *key, char *val, int size)
+@@ -355,6 +399,31 @@ void StoreIni(const char *cat, const char *key, char *val, int size)
  	cfg[cat][key] = val;
  }
  
@@ -3015,7 +3016,7 @@ index d16088fb..fa3c0e34 100644
  const char *iniControllerActions[] = { "PED_FIREWEAPON", "PED_CYCLE_WEAPON_RIGHT", "PED_CYCLE_WEAPON_LEFT", "GO_FORWARD", "GO_BACK", "GO_LEFT", "GO_RIGHT", "PED_SNIPER_ZOOM_IN",
  	"PED_SNIPER_ZOOM_OUT", "VEHICLE_ENTER_EXIT", "CAMERA_CHANGE_VIEW_ALL_SITUATIONS", "PED_JUMPING", "PED_SPRINT", "PED_LOOKBEHIND", "PED_DUCK", "PED_ANSWER_PHONE", 
  #ifdef BIND_VEHICLE_FIREWEAPON
-@@ -622,6 +690,201 @@ bool LoadINISettings()
+@@ -622,6 +691,202 @@ bool LoadINISettings()
  	}
  #endif
  
@@ -3066,6 +3067,7 @@ index d16088fb..fa3c0e34 100644
 +	if (nVCModNpcType < 0 || nVCModNpcType >= NUM_VCMOD_NPC_TYPES)
 +		nVCModNpcType = 0;
 +	ReadIniIfExists("VC Mods", "NpcAutoType", &bVCModNpcAutoType);
++	ReadIniIfExists("VC Mods", "WeaponBank", &bVCModWeaponBank);
 +	ReadIniIfExists("VC Mods", "NpcPedWounds", &bVCModNpcPedWounds);
 +	ReadIniIfExists("VC Mods", "NpcFire", &bVCModNpcBurn);
 +	ReadIniIfExists("VC Mods", "NpcPlayerWalk", &bVCModNpcPlayerWalk);
@@ -3217,7 +3219,7 @@ index d16088fb..fa3c0e34 100644
  	// Fetched in above block, but needs evaluation
  #ifdef PED_CAR_DENSITY_SLIDERS
  	CPopulation::MaxNumberOfPedsInUse = DEFAULT_MAX_NUMBER_OF_PEDS * CIniFile::PedNumberMultiplier;
-@@ -720,6 +983,11 @@ void SaveINISettings()
+@@ -720,6 +985,11 @@ void SaveINISettings()
  	}
  #endif
  
@@ -16400,10 +16402,10 @@ index 00000000..6abe33e6
 +#endif
 diff --git a/src/extras/vcmodgangweapon.cpp b/src/extras/vcmodgangweapon.cpp
 new file mode 100644
-index 00000000..a79e8581
+index 00000000..5f3321e2
 --- /dev/null
 +++ b/src/extras/vcmodgangweapon.cpp
-@@ -0,0 +1,277 @@
+@@ -0,0 +1,293 @@
 +#include "common.h"
 +
 +#include <stdio.h>
@@ -16579,6 +16581,22 @@ index 00000000..a79e8581
 +	return "[DEFAULT]";
 +}
 +
++const char *
++VCModGangWeapName(int32 weapon)
++{
++	if (weapon < 0 || weapon >= WEAPONTYPE_TOTALWEAPONS)
++		return "?";
++	return aVCModGangWeapWeaponNames[weapon];
++}
++
++const char *
++VCModGangWeapGangName(int32 gang)
++{
++	if (gang < 0 || gang >= VCMOD_GANGWEAP_GANGS)
++		return "?";
++	return aVCModGangWeapNames[gang];
++}
++
 +int32
 +VCModGangWeapPickCount(void)
 +{
@@ -16683,10 +16701,10 @@ index 00000000..a79e8581
 +}
 diff --git a/src/extras/vcmodgangweapon.h b/src/extras/vcmodgangweapon.h
 new file mode 100644
-index 00000000..d37230c4
+index 00000000..877dcdb3
 --- /dev/null
 +++ b/src/extras/vcmodgangweapon.h
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,46 @@
 +#ifndef VCMODGANGWEAPON_H
 +#define VCMODGANGWEAPON_H
 +
@@ -16719,6 +16737,10 @@ index 00000000..d37230c4
 +int32 VCModGangWeapChoiceCount(void);
 +const char *VCModGangWeapChoiceLabel(int32 gang, int32 entry, bool *selected);
 +void VCModGangWeapChoose(int32 gang, int32 entry);
++
++// the mod's display names, by weapon type and by gang index
++const char *VCModGangWeapName(int32 weapon);
++const char *VCModGangWeapGangName(int32 gang);
 +
 +// the pickable weapon table, in weapon-enum order
 +int32 VCModGangWeapPickCount(void);
@@ -20807,10 +20829,10 @@ index 00000000..25e139fc
 +#endif
 diff --git a/src/extras/vcmodnpcsuspend.cpp b/src/extras/vcmodnpcsuspend.cpp
 new file mode 100644
-index 00000000..6035fc41
+index 00000000..1ce25fb7
 --- /dev/null
 +++ b/src/extras/vcmodnpcsuspend.cpp
-@@ -0,0 +1,314 @@
+@@ -0,0 +1,322 @@
 +#include "common.h"
 +
 +#include <stdio.h>
@@ -20823,6 +20845,7 @@ index 00000000..6035fc41
 +#include "vcmodride.h"
 +#include "vcmodchase.h"
 +#include "vcmodhud.h"
++#include "vcmodweaponbank.h"
 +
 +#include "Ped.h"
 +#include "PlayerInfo.h"
@@ -20831,7 +20854,8 @@ index 00000000..6035fc41
 +
 +// BECOME NPC shares the street with a few switches and commands and cannot run
 +// beside them: STREET IDLE would hand the body back to a wait and a pair chat,
-+// NPC DOOM AIM would scatter his shots under the mode's own ped accuracy, the
++// NPC DOOM AIM would scatter his shots under the mode's own ped accuracy, a
++// locked weapon bank would fight the ped fight's own weapon choice, the
 +// crew and the chauffeur would own his seats, and a chase stages or teleports the
 +// body it runs with. They are put down on the mode's on-edge and handed back one
 +// at a time afterwards; re-enabling them together is what left the body owned
@@ -20852,6 +20876,7 @@ index 00000000..6035fc41
 +static VCModNpcHeldFlag aVCModNpcHeld[] = {
 +	{ &bVCModStreetIdle,    "street idle" },
 +	{ &bVCModPlayerDoomAim, "npc doom aim" },
++	{ &bVCModWeaponBank,    "weapon bank" },
 +};
 +
 +static bool abVCModNpcHeldOn[ARRAY_SIZE(aVCModNpcHeld)];
@@ -20868,6 +20893,7 @@ index 00000000..6035fc41
 +{
 +	VCMOD_NPC_RESUME_STREET_IDLE,
 +	VCMOD_NPC_RESUME_DOOM_AIM,
++	VCMOD_NPC_RESUME_WEAPON_BANK,
 +	VCMOD_NPC_RESUME_CREW,
 +	VCMOD_NPC_RESUME_DRIVER,
 +	VCMOD_NPC_RESUME_STEPS,
@@ -20907,6 +20933,7 @@ index 00000000..6035fc41
 +	switch (step) {
 +	case VCMOD_NPC_RESUME_STREET_IDLE:
 +	case VCMOD_NPC_RESUME_DOOM_AIM:
++	case VCMOD_NPC_RESUME_WEAPON_BANK:
 +		return abVCModNpcHeldOn[step];
 +	case VCMOD_NPC_RESUME_CREW:
 +		return bVCModNpcCrewHeld;
@@ -21027,6 +21054,9 @@ index 00000000..6035fc41
 +		return;
 +	case VCMOD_NPC_RESUME_DOOM_AIM:
 +		VCModNpcResumeFlag(VCMOD_NPC_RESUME_DOOM_AIM);
++		return;
++	case VCMOD_NPC_RESUME_WEAPON_BANK:
++		VCModNpcResumeFlag(VCMOD_NPC_RESUME_WEAPON_BANK);
 +		return;
 +
 +	case VCMOD_NPC_RESUME_CREW:
@@ -23874,10 +23904,10 @@ index 00000000..1d82231b
 +#endif
 diff --git a/src/extras/vcmodpanelregistry.cpp b/src/extras/vcmodpanelregistry.cpp
 new file mode 100644
-index 00000000..c069f850
+index 00000000..7b0edec2
 --- /dev/null
 +++ b/src/extras/vcmodpanelregistry.cpp
-@@ -0,0 +1,1406 @@
+@@ -0,0 +1,1410 @@
 +#include "common.h"
 +
 +#include <stdio.h>
@@ -23945,6 +23975,7 @@ index 00000000..c069f850
 +#include "vcmodspawn.h"
 +#include "vcmodnpcspawn.h"
 +#include "vcmodgangweapon.h"
++#include "vcmodweaponbank.h"
 +#include "vcmodrevive.h"
 +#include "vcmodclothes.h"
 +#include "vcmodnewschopper.h"
@@ -24504,6 +24535,8 @@ index 00000000..c069f850
 +	  "rival gangs meet and fight in the street", "adds a rival gang to each district" },
 +	{ "JP VERCETTI",     VCMOD_ROW_CYCLE,   nil,                   "JpVercetti",     VCMOD_PAGE_NPC, &aVCModJpVercettiCycle, -1,
 +	  "Vercetti gang wears the JP bodies", "new gang spawns only" },
++	{ "WEAPON BANK",     VCMOD_ROW_FLAG,    &bVCModWeaponBank,   "WeaponBank",     VCMOD_PAGE_NPC, nil, -1,
++	  "worn gang skin locks in its gang weapon", "locked while worn; replaces same-slot gun" },
 +	{ "CUBANS",          VCMOD_ROW_GANGWEAPON, nil,                nil,              VCMOD_PAGE_NPC, nil, 0,
 +	  "what this gang's street spawns carry", "new street spawns only; missions keep theirs" },
 +	{ "HAITIANS",        VCMOD_ROW_GANGWEAPON, nil,                nil,              VCMOD_PAGE_NPC, nil, 1,
@@ -25016,6 +25049,7 @@ index 00000000..c069f850
 +TWEAKBOOL(bVCModNpcPlayerWalk);
 +TWEAKINT32N(nVCModNpcType, 0, NUM_VCMOD_NPC_TYPES - 1, 1, "npc type 0 gang, 1 civilian");
 +TWEAKBOOLN(bVCModNpcAutoType, "type follows body");
++TWEAKBOOLN(bVCModWeaponBank, "weapon from worn gang skin");
 +TWEAKBOOLN(bVCModNpcPedWounds, "npc ped wounds (1:1 damage, dismember)");
 +TWEAKBOOLN(bVCModNpcBurn, "npc fire panic (burns like a ped)");
 +TWEAKBOOLN(bVCModNpcMissionTarget, "npc hunts the mission target");
@@ -31891,6 +31925,164 @@ index 00000000..7ba46330
 +	AssocGroupId group, AnimationId anim, AnimationId fallback);
 +
 +#endif
+diff --git a/src/extras/vcmodweaponbank.cpp b/src/extras/vcmodweaponbank.cpp
+new file mode 100644
+index 00000000..ea79fd7d
+--- /dev/null
++++ b/src/extras/vcmodweaponbank.cpp
+@@ -0,0 +1,124 @@
++#include "common.h"
++
++#include <stdio.h>
++
++#include "vcmodweaponbank.h"
++
++#include "vcmodgang.h"
++#include "vcmodgangweapon.h"
++
++#include "Gangs.h"
++#include "General.h"
++#include "PedType.h"
++#include "PlayerPed.h"
++#include "WeaponInfo.h"
++#include "WeaponType.h"
++
++// the stock gang-spawn amount; granted once per wear, and GiveWeapon tops
++// the ammo up toward the 99999 cap when the gun is already owned
++#define VCMOD_WEAPONBANK_AMMO	25001
++
++bool bVCModWeaponBank;
++
++// the live episode: which gang is worn, what it resolved to, and the
++// signature it resolved from, so a GANGS-tab repick or a story swap of the
++// gang's pair re-resolves while a RANDOM roll holds for the whole wear
++static int32 nVCModWeaponBankGang = -1;
++static int32 nVCModWeaponBankTarget = -1;
++static int32 nVCModWeaponBankMode = -1;
++static int32 nVCModWeaponBankCustom = -1;
++static int32 nVCModWeaponBankWeapon1 = -1;
++static int32 nVCModWeaponBankWeapon2 = -1;
++
++static void
++VCModWeaponBankForget(void)
++{
++	nVCModWeaponBankGang = -1;
++	nVCModWeaponBankTarget = -1;
++	nVCModWeaponBankMode = -1;
++	nVCModWeaponBankCustom = -1;
++	nVCModWeaponBankWeapon1 = -1;
++	nVCModWeaponBankWeapon2 = -1;
++}
++
++int32
++VCModWeaponBankResolve(int32 gang, int32 overrideWeapon, int32 weapon1, int32 weapon2)
++{
++	// a GANGS-tab custom pick or random roll already chose the weapon; a
++	// custom Unarmed pick is a deliberate bank of fists and stays
++	if (overrideWeapon >= 0)
++		return overrideWeapon;
++	// the army gang is the mod's own ninth slot: its stock pair was never
++	// set, and its men carry the M4 wherever the mod arms them
++	if (gang == VCMOD_GANGWEAP_GANGS - 1)
++		return WEAPONTYPE_M4;
++	// the stock roll, in the spawner's order
++	int32 weapon = CGeneral::GetRandomNumberInRange(0, 100) >= 50 ? weapon2 : weapon1;
++	// a gang the story has not armed yet has nothing to bank
++	return weapon == WEAPONTYPE_UNARMED ? -1 : weapon;
++}
++
++void
++VCModWeaponBankTick(CPlayerPed *player)
++{
++	if (!bVCModWeaponBank) {
++		VCModWeaponBankForget();
++		return;
++	}
++	if (player == nil) {
++		VCModWeaponBankForget();
++		return;
++	}
++	// respawn rebuilds the loadout from the save; the next wear re-banks
++	if (player->DyingOrDead()) {
++		VCModWeaponBankForget();
++		return;
++	}
++	// a cutscene owns the body, and a vehicle holsters the hand weapon:
++	// stand down with the episode kept, forcing resumes on foot
++	if (!player->IsPedInControl() || player->bInVehicle)
++		return;
++
++	int32 gangType = VCModGangPlayerGang(player);
++	if (gangType < PEDTYPE_GANG1 || gangType > PEDTYPE_GANG9) {
++		VCModWeaponBankForget();
++		return;
++	}
++	int32 gang = gangType - PEDTYPE_GANG1;
++
++	int32 mode = VCModGangWeapMode(gang);
++	int32 custom = mode == VCMOD_GANGWEAP_CUSTOM ? VCModGangWeapType(gang) : -1;
++	CGangInfo *info = CGangs::GetGangInfo(gang);
++	int32 weapon1 = info->m_Weapon1;
++	int32 weapon2 = info->m_Weapon2;
++
++	if (gang != nVCModWeaponBankGang || mode != nVCModWeaponBankMode
++	    || custom != nVCModWeaponBankCustom
++	    || (mode == VCMOD_GANGWEAP_DEFAULT
++	        && (weapon1 != nVCModWeaponBankWeapon1 || weapon2 != nVCModWeaponBankWeapon2))) {
++		// the override is asked only here, never per frame: RANDOM rolls
++		// once per wear and holds
++		int32 overrideWeapon = VCModGangWeaponOverride(gang);
++		nVCModWeaponBankTarget = VCModWeaponBankResolve(gang, overrideWeapon, weapon1, weapon2);
++		nVCModWeaponBankGang = gang;
++		nVCModWeaponBankMode = mode;
++		nVCModWeaponBankCustom = custom;
++		nVCModWeaponBankWeapon1 = weapon1;
++		nVCModWeaponBankWeapon2 = weapon2;
++		if (nVCModWeaponBankTarget >= 0) {
++			fprintf(stderr, "VCMOD weapon bank: %s %s\n",
++				VCModGangWeapGangName(gang), VCModGangWeapName(nVCModWeaponBankTarget));
++			if (nVCModWeaponBankTarget != WEAPONTYPE_UNARMED)
++				player->GiveDelayedWeapon((eWeaponType) nVCModWeaponBankTarget,
++				                          VCMOD_WEAPONBANK_AMMO);
++		} else {
++			fprintf(stderr, "VCMOD weapon bank: %s none\n", VCModGangWeapGangName(gang));
++		}
++	}
++
++	if (nVCModWeaponBankTarget < 0)
++		return;
++	int32 slot = CWeaponInfo::GetWeaponInfo((eWeaponType) nVCModWeaponBankTarget)->m_nWeaponSlot;
++	if (player->m_currentWeapon != slot && player->HasWeaponSlot(slot))
++		player->SetCurrentWeapon(slot);
++}
+diff --git a/src/extras/vcmodweaponbank.h b/src/extras/vcmodweaponbank.h
+new file mode 100644
+index 00000000..9ee9b794
+--- /dev/null
++++ b/src/extras/vcmodweaponbank.h
+@@ -0,0 +1,22 @@
++#ifndef VCMODWEAPONBANK_H
++#define VCMODWEAPONBANK_H
++
++class CPlayerPed;
++
++// WEAPON BANK: while on, the worn gang body banks its gang's weapon. The
++// weapon follows the GANGS tab (custom picks pin it, random rolls once per
++// wear, default rolls the stock pair like a street spawn, and the army
++// gang banks the M4 its men carry). Granted once per wear with the stock
++// gang ammo and held in hand while the skin stays worn; toggle-off or a
++// non-gang body ends the lock and leaves the gun in the inventory.
++
++extern bool bVCModWeaponBank;
++
++void VCModWeaponBankTick(CPlayerPed *player);
++
++// the pure decision: the weapon to bank for a gang index (0..8), or -1 when
++// the gang has none. overrideWeapon is VCModGangWeaponOverride's answer
++// (-1 at DEFAULT); weapon1/weapon2 are the gang's live stock pair
++int32 VCModWeaponBankResolve(int32 gang, int32 overrideWeapon, int32 weapon1, int32 weapon2);
++
++#endif
 diff --git a/src/extras/vcmodwheel.cpp b/src/extras/vcmodwheel.cpp
 new file mode 100644
 index 00000000..13451374
@@ -35259,7 +35451,7 @@ index dcd4c717..84a4f8cf 100644
  
  void
 diff --git a/src/peds/PlayerPed.cpp b/src/peds/PlayerPed.cpp
-index cd8da425..0e85f475 100644
+index cd8da425..aa4227da 100644
 --- a/src/peds/PlayerPed.cpp
 +++ b/src/peds/PlayerPed.cpp
 @@ -1,5 +1,7 @@
@@ -35283,7 +35475,7 @@ index cd8da425..0e85f475 100644
  #include "General.h"
  #include "Pools.h"
  #include "Darkel.h"
-@@ -21,12 +26,48 @@
+@@ -21,12 +26,49 @@
  #include "Population.h"
  #include "Script.h"
  #include "Replay.h"
@@ -35319,6 +35511,7 @@ index cd8da425..0e85f475 100644
 +#include "vcmoddiag.h"
 +#include "vcmodautodrive.h"
 +#include "vcmodnpcspawn.h"
++#include "vcmodweaponbank.h"
  
  #define PAD_MOVE_TO_GAME_WORLD_MOVE 60.0f
  
@@ -35332,7 +35525,7 @@ index cd8da425..0e85f475 100644
  bool CPlayerPed::bDontAllowWeaponChange;
  #ifndef MASTER
  bool CPlayerPed::bDebugPlayerInfo;
-@@ -49,6 +90,8 @@ GetPadFromPlayer(CPlayerPed*)
+@@ -49,6 +91,8 @@ GetPadFromPlayer(CPlayerPed*)
  
  CPlayerPed::~CPlayerPed()
  {
@@ -35341,7 +35534,7 @@ index cd8da425..0e85f475 100644
  	delete m_pWanted;
  }
  
-@@ -150,15 +193,6 @@ CPlayerPed::AnnoyPlayerPed(bool annoyedByPassingEntity)
+@@ -150,15 +194,6 @@ CPlayerPed::AnnoyPlayerPed(bool annoyedByPassingEntity)
  	}
  }
  
@@ -35357,7 +35550,7 @@ index cd8da425..0e85f475 100644
  CPlayerInfo *
  CPlayerPed::GetPlayerInfoForThisPlayerPed()
  {
-@@ -255,10 +289,19 @@ CPlayerPed::ReApplyMoveAnims(void)
+@@ -255,10 +290,19 @@ CPlayerPed::ReApplyMoveAnims(void)
  	for(int i = 0; i < ARRAY_SIZE(moveAnims); i++) {
  		CAnimBlendAssociation *curMoveAssoc = RpAnimBlendClumpGetAssociation(GetClump(), moveAnims[i]);
  		if (curMoveAssoc) {
@@ -35378,7 +35571,7 @@ index cd8da425..0e85f475 100644
  				curMoveAssoc->blendDelta = -1000.0f;
  				curMoveAssoc->flags |= ASSOC_DELETEFADEDOUT;
  			}
-@@ -269,6 +312,8 @@ CPlayerPed::ReApplyMoveAnims(void)
+@@ -269,6 +313,8 @@ CPlayerPed::ReApplyMoveAnims(void)
  void
  CPlayerPed::SetInitialState(void)
  {
@@ -35387,7 +35580,7 @@ index cd8da425..0e85f475 100644
  	m_nDrunkenness = 0;
  	m_nFadeDrunkenness = 0;
  	CMBlur::ClearDrunkBlur();
-@@ -379,39 +424,68 @@ CPlayerPed::SetRealMoveAnim(void)
+@@ -379,39 +425,68 @@ CPlayerPed::SetRealMoveAnim(void)
  				m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2500, 4000);
  			}
  
@@ -35479,7 +35672,7 @@ index cd8da425..0e85f475 100644
  				delete curSprintAssoc;
  
  				curSprintAssoc = nil;
-@@ -499,33 +573,50 @@ CPlayerPed::SetRealMoveAnim(void)
+@@ -499,33 +574,50 @@ CPlayerPed::SetRealMoveAnim(void)
  						curRunAssoc->blendDelta = -2.0f;
  					}
  				} else {
@@ -35543,7 +35736,7 @@ index cd8da425..0e85f475 100644
  			m_bAdrenalineActive = false;
  			CTimer::SetTimeScale(1.0f);
  			if (curWalkStartAssoc)
-@@ -537,15 +628,19 @@ CPlayerPed::SetRealMoveAnim(void)
+@@ -537,15 +629,19 @@ CPlayerPed::SetRealMoveAnim(void)
  			if (curSprintAssoc)
  				curSprintAssoc->speed = 1.0f;
  		} else {
@@ -35568,7 +35761,7 @@ index cd8da425..0e85f475 100644
  		}
  	} else if (curSprintAssoc) {
  		if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FIXED) {
-@@ -553,6 +648,8 @@ CPlayerPed::SetRealMoveAnim(void)
+@@ -553,6 +649,8 @@ CPlayerPed::SetRealMoveAnim(void)
  		} else
  			curSprintAssoc->speed = 1.0f;
  	}
@@ -35577,7 +35770,7 @@ index cd8da425..0e85f475 100644
  }
  
  void
-@@ -879,8 +976,22 @@ CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
+@@ -879,8 +977,22 @@ CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
  	float upDown = padUsed->GetPedWalkUpDown();
  	float padMove = CVector2D(leftRight, upDown).Magnitude();
  	float padMoveInGameUnit = padMove / PAD_MOVE_TO_GAME_WORLD_MOVE;
@@ -35601,7 +35794,7 @@ index cd8da425..0e85f475 100644
  		m_fMoveSpeed = Min(padMoveInGameUnit, 0.07f * CTimer::GetTimeStep() + m_fMoveSpeed);
  	} else {
  		m_fMoveSpeed = 0.0f;
-@@ -908,6 +1019,8 @@ CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
+@@ -908,6 +1020,8 @@ CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
  	if (!CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->GetSprint()) {
  		m_nMoveState = PEDMOVE_SPRINT;
  	}
@@ -35610,7 +35803,7 @@ index cd8da425..0e85f475 100644
  	if (m_nPedState != PED_FIGHT)
  		SetRealMoveAnim();
  
-@@ -1043,7 +1156,46 @@ CPlayerPed::CanIKReachThisTarget(CVector target, CWeapon* weapon, bool zRotImpor
+@@ -1043,7 +1157,46 @@ CPlayerPed::CanIKReachThisTarget(CVector target, CWeapon* weapon, bool zRotImpor
  void
  CPlayerPed::RotatePlayerToTrackTarget(void)
  {
@@ -35658,7 +35851,7 @@ index cd8da425..0e85f475 100644
  		return;
  
  	float angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-@@ -1094,6 +1246,8 @@ CPlayerPed::FindNextWeaponLockOnTarget(CEntity *previousTarget, bool lookToLeft)
+@@ -1094,6 +1247,8 @@ CPlayerPed::FindNextWeaponLockOnTarget(CEntity *previousTarget, bool lookToLeft)
  		if (obj && !obj->bHasBeenDamaged && CanIKReachThisTarget(obj->GetPosition(), GetWeapon(), true))
  			EvaluateNeighbouringTarget(obj, &nextTarget, &lastCloseness, weaponRange, referenceBeta, lookToLeft, true);
  	}
@@ -35667,7 +35860,7 @@ index cd8da425..0e85f475 100644
  	if (!nextTarget)
  		return false;
  
-@@ -1144,12 +1298,18 @@ CPlayerPed::FindWeaponLockOnTarget(void)
+@@ -1144,12 +1299,18 @@ CPlayerPed::FindWeaponLockOnTarget(void)
  		if (obj && !obj->bHasBeenDamaged && CanIKReachThisTarget(obj->GetPosition(), GetWeapon(), true))
  			EvaluateTarget(obj, &nextTarget, &lastCloseness, weaponRange, referenceBeta, true);
  	}
@@ -35686,7 +35879,7 @@ index cd8da425..0e85f475 100644
  	Say(SOUND_PED_AIMING);
  	return true;
  }
-@@ -1158,10 +1318,29 @@ void
+@@ -1158,10 +1319,29 @@ void
  CPlayerPed::ProcessAnimGroups(void)
  {
  	AssocGroupId groupToSet;
@@ -35717,7 +35910,7 @@ index cd8da425..0e85f475 100644
  
  		if (m_fWalkAngle >= -DEGTORAD(130.0f) && m_fWalkAngle <= DEGTORAD(130.0f)) {
  			if (m_fWalkAngle > 0.0f) {
-@@ -1259,19 +1438,18 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
+@@ -1259,19 +1439,18 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
  		bCrouchWhenShooting = false;
  	}
  
@@ -35741,7 +35934,7 @@ index cd8da425..0e85f475 100644
  #ifdef FREE_CAM
  				if (CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam()) {
  					m_fRotationCur = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
-@@ -1292,7 +1470,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
+@@ -1292,7 +1471,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
  				SetPedState(PED_SNIPER_MODE);
  				return;
  			}
@@ -35750,7 +35943,7 @@ index cd8da425..0e85f475 100644
  				if (weapon == WEAPONTYPE_ROCKETLAUNCHER || weapon == WEAPONTYPE_SNIPERRIFLE || weapon == WEAPONTYPE_LASERSCOPE || weapon == WEAPONTYPE_CAMERA)
  					return;
  		}
-@@ -1306,7 +1484,14 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
+@@ -1306,7 +1485,14 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
  				} else {
  					m_fAttackButtonCounter = 0.0f;
  				}
@@ -35766,7 +35959,7 @@ index cd8da425..0e85f475 100644
  			} else {
  				if (m_nPedState == PED_ATTACK) {
  					if (padUsed->WeaponJustDown()) {
-@@ -1416,14 +1601,14 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
+@@ -1416,14 +1602,14 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
  	}
  #endif
  
@@ -35784,7 +35977,7 @@ index cd8da425..0e85f475 100644
  #endif		
  			) {
  				ClearWeaponTarget();
-@@ -1438,14 +1623,46 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
+@@ -1438,14 +1624,46 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
  				ClearWeaponTarget();
  				return;
  			}
@@ -35834,7 +36027,7 @@ index cd8da425..0e85f475 100644
  			}
  
  			if (m_pPointGunAt) {
-@@ -1454,10 +1671,13 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
+@@ -1454,10 +1672,13 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
  				if (padUsed->ShiftTargetRightJustDown())
  					FindNextWeaponLockOnTarget(m_pPointGunAt, false);
  			}
@@ -35850,7 +36043,7 @@ index cd8da425..0e85f475 100644
  			if (padUsed->TargetJustDown() || TheCamera.m_bJustJumpedOutOf1stPersonBecauseOfTarget)
  				FindWeaponLockOnTarget();
  		}
-@@ -1478,13 +1698,34 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
+@@ -1478,13 +1699,34 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
  			CWeaponEffects::MarkTarget(markPos, 64, 32, 0, 255, 0.8f);
  		}
  	}
@@ -35886,7 +36079,7 @@ index cd8da425..0e85f475 100644
  }
  
  void
-@@ -1556,6 +1797,9 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
+@@ -1556,6 +1798,9 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
  			m_nMoveState = PEDMOVE_SPRINT;
  	}
  
@@ -35896,19 +36089,20 @@ index cd8da425..0e85f475 100644
  	if (m_nPedState != PED_FIGHT)
  		SetRealMoveAnim();
  
-@@ -1663,6 +1907,11 @@ CPlayerPed::FindNewAttackPoints(void)
+@@ -1663,6 +1908,12 @@ CPlayerPed::FindNewAttackPoints(void)
  void
  CPlayerPed::ProcessControl(void)
  {
 +	VCModUpdateAdrenaline(this);
 +	VCModReconcilePedModel(this);
++	VCModWeaponBankTick(this);
 +	VCModApplyPedModelDefault();
 +	VCModUpdateRide(this);
 +	VCModAutoDriveTick(this);
  	// Mobile has some debug/abandoned cheat thing in here: "gbFrankenTommy"
  
  	if (m_nEvadeAmount != 0)
-@@ -1704,8 +1953,80 @@ CPlayerPed::ProcessControl(void)
+@@ -1704,8 +1955,80 @@ CPlayerPed::ProcessControl(void)
  	if (bWasPostponed)
  		return;
  
@@ -35989,7 +36183,7 @@ index cd8da425..0e85f475 100644
  	PruneReferences();
  
  	if (GetWeapon()->m_eWeaponType == WEAPONTYPE_MINIGUN) {
-@@ -1778,12 +2099,14 @@ CPlayerPed::ProcessControl(void)
+@@ -1778,12 +2101,14 @@ CPlayerPed::ProcessControl(void)
  		}
  		return;
  	}
@@ -36006,7 +36200,7 @@ index cd8da425..0e85f475 100644
  		// ...Really?
  		eWeaponType playerWeapon = FindPlayerPed()->GetWeapon()->m_eWeaponType;
  		if (playerWeapon == WEAPONTYPE_SNIPERRIFLE || playerWeapon == WEAPONTYPE_LASERSCOPE) {
-@@ -1793,15 +2116,72 @@ CPlayerPed::ProcessControl(void)
+@@ -1793,15 +2118,72 @@ CPlayerPed::ProcessControl(void)
  		}
  	}
  
@@ -36081,7 +36275,7 @@ index cd8da425..0e85f475 100644
  			if (!RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_BLOCK) && !m_attachedTo) {
  				if (TheCamera.Using1stPersonWeaponMode()) {
  					if (padUsed)
-@@ -1823,32 +2203,80 @@ CPlayerPed::ProcessControl(void)
+@@ -1823,32 +2205,80 @@ CPlayerPed::ProcessControl(void)
  					PlayerControlZelda(padUsed);
  				}
  			}
@@ -36168,7 +36362,7 @@ index cd8da425..0e85f475 100644
  			}
  			break;
  		case PED_SNIPER_MODE:
-@@ -1913,7 +2341,7 @@ CPlayerPed::ProcessControl(void)
+@@ -1913,7 +2343,7 @@ CPlayerPed::ProcessControl(void)
  		GetWeapon()->Update(m_audioEntityId, this);
  	}
  	ProcessAnimGroups();
@@ -36177,7 +36371,7 @@ index cd8da425..0e85f475 100644
  		if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED
  			&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_BEHIND) {
  
-@@ -1940,10 +2368,27 @@ CPlayerPed::ProcessControl(void)
+@@ -1940,10 +2370,27 @@ CPlayerPed::ProcessControl(void)
  			}
  		}
  	}
@@ -36206,7 +36400,7 @@ index cd8da425..0e85f475 100644
  
  	if (m_vecMoveSpeed.Magnitude2D() < 0.1f) {
  		if (m_nSpeedTimer) {
-@@ -1993,6 +2438,11 @@ CPlayerPed::PlayIdleAnimations(CPad *padUsed)
+@@ -1993,6 +2440,11 @@ CPlayerPed::PlayIdleAnimations(CPad *padUsed)
  	if (TheCamera.m_WideScreenOn || bIsDucking)
  		return;
  
@@ -38106,7 +38300,7 @@ index 00000000..fb0be866
 +    merge(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:])
 diff --git a/utils/test_vc_adrenaline.py b/utils/test_vc_adrenaline.py
 new file mode 100644
-index 00000000..b20f473d
+index 00000000..b28026da
 --- /dev/null
 +++ b/utils/test_vc_adrenaline.py
 @@ -0,0 +1,778 @@
@@ -38440,7 +38634,7 @@ index 00000000..b20f473d
 +        definitions = "\n".join(re.findall(r"^(?:bool|int32) [bn]VCMod[^;\n]*;", panel, re.M))
 +        # the character flags moved to their own module; the panel still reads them
 +        definitions += "\n" + "\n".join(re.findall(r"^(?:bool|int32) [bn]VCMod[^;\n]*;", character, re.M))
-+        definitions += "\nint32 nVCModAdrenalineMode;\nbool bVCModStreetIdle = true;\nbool bVCModNpcMode = false;\nbool bVCModNpcPlayerWalk = false;\nbool bVCModNpcAutoType = false;\nbool bVCModNpcPedWounds = true;\nbool bVCModNpcBurn = true;\nbool bVCModNpcMissionTarget = false;\nbool bVCModFollowOwnAnims = true;\nbool bVCModFollowSafe = true;\nint32 nVCModNpcType = 0;\nbool bVCModCopQuickChecks = false;\nint32 nVCModRideZone;\nint32 nVCModRideStyle;\nint32 VCModNpcEffectiveType(void) { return nVCModNpcType; }\nbool bVCModJpVercetti = false;\nbool VCModJpVercettiSetEnabled(bool on) { bVCModJpVercetti = on; return true; }"
++        definitions += "\nint32 nVCModAdrenalineMode;\nbool bVCModStreetIdle = true;\nbool bVCModNpcMode = false;\nbool bVCModNpcPlayerWalk = false;\nbool bVCModNpcAutoType = false;\nbool bVCModWeaponBank = false;\nbool bVCModNpcPedWounds = true;\nbool bVCModNpcBurn = true;\nbool bVCModNpcMissionTarget = false;\nbool bVCModFollowOwnAnims = true;\nbool bVCModFollowSafe = true;\nint32 nVCModNpcType = 0;\nbool bVCModCopQuickChecks = false;\nint32 nVCModRideZone;\nint32 nVCModRideStyle;\nint32 VCModNpcEffectiveType(void) { return nVCModNpcType; }\nbool bVCModJpVercetti = false;\nbool VCModJpVercettiSetEnabled(bool on) { bVCModJpVercetti = on; return true; }"
 +        player = (ROOT / "src/extras/vcmodplayer.cpp").read_text()
 +        # the player switches live in their own module; the panel still reads them
 +        definitions += "\n" + "\n".join(re.findall(r"^bool bVCMod[^;\n]*;", player, re.M))
@@ -40224,7 +40418,7 @@ index 00000000..087b3a08
 +    unittest.main()
 diff --git a/utils/test_vc_character.py b/utils/test_vc_character.py
 new file mode 100644
-index 00000000..947790b0
+index 00000000..7789d157
 --- /dev/null
 +++ b/utils/test_vc_character.py
 @@ -0,0 +1,1254 @@
@@ -40885,7 +41079,7 @@ index 00000000..947790b0
 +        for line in re.findall(r"^(?:bool|int32) [bn]VCMod[^;\n]*;", CHAR, re.M):
 +            if line not in definitions.splitlines():
 +                definitions += "\n" + line
-+        definitions += "\nint32 nVCModAdrenalineMode;\nbool bVCModStreetIdle = true;\nbool bVCModNpcMode = false;\nbool bVCModNpcPlayerWalk = false;\nbool bVCModNpcAutoType = false;\nbool bVCModNpcPedWounds = true;\nbool bVCModNpcBurn = true;\nbool bVCModNpcMissionTarget = false;\nbool bVCModFollowOwnAnims = true;\nbool bVCModFollowSafe = true;\nint32 nVCModNpcType = 0;\nbool bVCModCopQuickChecks = false;\nint32 nVCModRideZone;\nint32 nVCModRideStyle;\nint32 VCModNpcEffectiveType(void) { return nVCModNpcType; }\nbool bVCModJpVercetti = false;\nbool VCModJpVercettiSetEnabled(bool on) { bVCModJpVercetti = on; return true; }"
++        definitions += "\nint32 nVCModAdrenalineMode;\nbool bVCModStreetIdle = true;\nbool bVCModNpcMode = false;\nbool bVCModNpcPlayerWalk = false;\nbool bVCModNpcAutoType = false;\nbool bVCModWeaponBank = false;\nbool bVCModNpcPedWounds = true;\nbool bVCModNpcBurn = true;\nbool bVCModNpcMissionTarget = false;\nbool bVCModFollowOwnAnims = true;\nbool bVCModFollowSafe = true;\nint32 nVCModNpcType = 0;\nbool bVCModCopQuickChecks = false;\nint32 nVCModRideZone;\nint32 nVCModRideStyle;\nint32 VCModNpcEffectiveType(void) { return nVCModNpcType; }\nbool bVCModJpVercetti = false;\nbool VCModJpVercettiSetEnabled(bool on) { bVCModJpVercetti = on; return true; }"
 +        # the player switches live in vcmodplayer.cpp; the panel still reads them
 +        definitions += "\n" + "\n".join(re.findall(r"^bool bVCMod[^;\n]*;", PLAYERMOD, re.M))
 +        # the combat switches live in vcmodcombat.cpp; the panel still reads them
@@ -62362,16 +62556,17 @@ index 00000000..3f114048
 +    unittest.main()
 diff --git a/utils/test_vc_npcsuspend.py b/utils/test_vc_npcsuspend.py
 new file mode 100644
-index 00000000..6d78e48e
+index 00000000..73294248
 --- /dev/null
 +++ b/utils/test_vc_npcsuspend.py
-@@ -0,0 +1,330 @@
+@@ -0,0 +1,333 @@
 +#!/usr/bin/env python3
 +"""BECOME NPC's suspend set: the switches it holds and the commands it takes down
 +come back one at a time after the mode goes off, with the player's own values.
 +
-+The set is STREET IDLE and NPC DOOM AIM (the mode fires with its own ped
-+accuracy), the crew and the chauffeur (they would own his seats), and the chase
++The set is STREET IDLE, NPC DOOM AIM (the mode fires with its own ped
++accuracy) and WEAPON BANK (a locked weapon would fight the ped fight's own
++weapon choice), the crew and the chauffeur (they would own his seats), and the chase
 +(it stages and teleports the body). The gang hunt is not in the set: it only
 +orders its own attackers, so both features run together. Re-enabling a held
 +setting together is what left the body owned twice, so the queue is driven here
@@ -62393,6 +62588,7 @@ index 00000000..6d78e48e
 +bool bVCModNpcMode;
 +bool bVCModStreetIdle;
 +bool bVCModPlayerDoomAim;
++bool bVCModWeaponBank;
 +
 +enum { VCMOD_CREW_NONE, VCMOD_CREW_APPROACH, VCMOD_CREW_DISMISS_WAIT };
 +int32 g_crewPhase;
@@ -62442,6 +62638,7 @@ index 00000000..6d78e48e
 +    bVCModNpcMode = false;
 +    bVCModStreetIdle = false;
 +    bVCModPlayerDoomAim = false;
++    bVCModWeaponBank = false;
 +    g_crewPhase = VCMOD_CREW_NONE;
 +    g_crewCalls = 0;
 +    g_driverCalls = 0;
@@ -63465,7 +63662,7 @@ index 00000000..76568fdd
 +    unittest.main()
 diff --git a/utils/test_vc_panel_info.py b/utils/test_vc_panel_info.py
 new file mode 100644
-index 00000000..2500c862
+index 00000000..0635a672
 --- /dev/null
 +++ b/utils/test_vc_panel_info.py
 @@ -0,0 +1,191 @@
@@ -63581,7 +63778,7 @@ index 00000000..2500c862
 +            "PED CATEGORY", "CHARACTER", "NPC DOOM AIM",
 +            "PED WOUNDS", "NPC FIRE", "MISSION TARGET", "FOLLOW ANIMS",
 +            "FOLLOW SAFE", "STREET IDLE", "GANG HUNT", "STREET WARS",
-+            "JP VERCETTI", "CUBANS", "HAITIANS", "SHARKS", "DIAZ",
++            "JP VERCETTI", "WEAPON BANK", "CUBANS", "HAITIANS", "SHARKS", "DIAZ",
 +            "SECURITY", "BIKERS", "VERCETTI", "GOLFERS", "ARMY",
 +            "PED RANGE", "SPAWN NPC",
 +        ]
@@ -64324,7 +64521,7 @@ index 00000000..9a982913
 +    unittest.main()
 diff --git a/utils/test_vc_passenger.py b/utils/test_vc_passenger.py
 new file mode 100644
-index 00000000..1f58259c
+index 00000000..07b86960
 --- /dev/null
 +++ b/utils/test_vc_passenger.py
 @@ -0,0 +1,1321 @@
@@ -65591,7 +65788,7 @@ index 00000000..1f58259c
 +        self.assertNotIn("bVCModPassengerMode", switched)
 +        self.assertEqual(names.count('"'), 4, "one label per ride style")
 +        # one row per table entry; the table grew with the two newest switches
-+        self.assertEqual(len(re.findall(r'\{ "', rows)), 155)
++        self.assertEqual(len(re.findall(r'\{ "', rows)), 156)
 +        activate = braced(PANEL, "static void\nVCModActivateRow(const VCModRowDef *def, "
 +                                 "int32 pageRow, int32 tableIndex)")
 +        self.assertIn("nVCModListAnchor = pageRow;", activate)
@@ -69362,7 +69559,7 @@ index 00000000..b7bebfd5
 +    unittest.main()
 diff --git a/utils/test_vc_streetwar.py b/utils/test_vc_streetwar.py
 new file mode 100644
-index 00000000..7a41fc3b
+index 00000000..d60a8cd7
 --- /dev/null
 +++ b/utils/test_vc_streetwar.py
 @@ -0,0 +1,186 @@
@@ -69547,7 +69744,7 @@ index 00000000..7a41fc3b
 +
 +    def test_row_count_in_step(self):
 +        rows = braced(PANEL, "const VCModRowDef aVCModRows[]")
-+        self.assertEqual(len(re.findall(r'\{ "', rows)), 155)
++        self.assertEqual(len(re.findall(r'\{ "', rows)), 156)
 +
 +
 +if __name__ == "__main__":
@@ -70986,6 +71183,165 @@ index 00000000..d28c9aa7
 +        self.assertIn("TWEAKBOOL(bVCModWeaponRecovery);", panel)
 +        self.assertIn("&bVCModWeaponRecovery,", panel)
 +        self.assertIn('ReadIniIfExists("VC Mods", "WeaponRecovery", &bVCModWeaponRecovery);', INI.read_text())
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/utils/test_vc_weaponbank.py b/utils/test_vc_weaponbank.py
+new file mode 100644
+index 00000000..56faeab3
+--- /dev/null
++++ b/utils/test_vc_weaponbank.py
+@@ -0,0 +1,153 @@
++#!/usr/bin/env python3
++"""WEAPON BANK: the worn gang skin's weapon — the resolve decision (GANGS-tab
++override, stock 50/50, army M4), the per-frame tick that grants and holds it,
++and the wiring (player hook, panel row, ini, NPC suspend)."""
++import re
++import unittest
++from pathlib import Path
++
++from vcmod_test_support import ENGINE_STUBS, braced, run_cpp
++
++ROOT = Path(__file__).resolve().parents[1]
++MOD = (ROOT / "src/extras/vcmodweaponbank.cpp").read_text()
++MOD_H = (ROOT / "src/extras/vcmodweaponbank.h").read_text()
++WEAPON_H = (ROOT / "src/weapons/WeaponType.h").read_text()
++GANGWEAPON = (ROOT / "src/extras/vcmodgangweapon.cpp").read_text()
++PLAYER = (ROOT / "src/peds/PlayerPed.cpp").read_text()
++RE3 = (ROOT / "src/core/re3.cpp").read_text()
++SUSPEND = (ROOT / "src/extras/vcmodnpcsuspend.cpp").read_text()
++PANEL = "".join((ROOT / "src/extras" / name).read_text() for name in (
++    "vcmodpanel.cpp", "vcmodpanelregistry.cpp", "vcmodpanelcatalog.cpp",
++    "vcmodpanelinternal.h"))
++
++RESOLVE = "int32\n" + braced(MOD, "VCModWeaponBankResolve(int32 gang")
++WEAPON_ENUM = WEAPON_H[WEAPON_H.index("enum eWeaponType"):
++                       WEAPON_H.index("enum {")]
++
++STUBS = r'''
++#define VCMOD_GANGWEAP_GANGS 9
++struct CGeneral {
++    static int32 GetRandomNumberInRange(int32 low, int32 high) {
++        return low + (rand() % (high - low));
++    }
++};
++'''
++
++
++def module_program(driver):
++    return (ENGINE_STUBS + STUBS + WEAPON_ENUM + "\n" + RESOLVE + "\n"
++            + driver + "\n")
++
++
++class ResolveTests(unittest.TestCase):
++    def test_override_wins_and_custom_unarmed_banks_fists(self):
++        run_cpp(module_program(r'''
++int main(void) {
++    // a GANGS-tab pick (custom or a random roll) is already decided
++    if (VCModWeaponBankResolve(0, WEAPONTYPE_M4, WEAPONTYPE_KNIFE, WEAPONTYPE_PYTHON) != WEAPONTYPE_M4) return 1;
++    // a deliberate Unarmed pick banks fists; it is not "no weapon"
++    if (VCModWeaponBankResolve(0, WEAPONTYPE_UNARMED, WEAPONTYPE_KNIFE, WEAPONTYPE_PYTHON) != WEAPONTYPE_UNARMED) return 2;
++    // the override beats even the army special
++    if (VCModWeaponBankResolve(8, WEAPONTYPE_PYTHON, WEAPONTYPE_UNARMED, WEAPONTYPE_UNARMED) != WEAPONTYPE_PYTHON) return 3;
++    return 0;
++}
++'''))
++
++    def test_army_default_banks_the_m4(self):
++        run_cpp(module_program(r'''
++int main(void) {
++    // GANG9's stock pair was never set; the army gang banks the M4 its men carry
++    if (VCModWeaponBankResolve(8, -1, WEAPONTYPE_UNARMED, WEAPONTYPE_UNARMED) != WEAPONTYPE_M4) return 1;
++    return 0;
++}
++'''))
++
++    def test_default_rolls_only_the_stock_pair(self):
++        run_cpp(module_program(r'''
++int main(void) {
++    int seen1 = 0, seen2 = 0;
++    for (int i = 0; i < 4000; i++) {
++        int32 w = VCModWeaponBankResolve(1, -1, WEAPONTYPE_MACHETE, WEAPONTYPE_SHOTGUN);
++        if (w == WEAPONTYPE_MACHETE) seen1 = 1;
++        else if (w == WEAPONTYPE_SHOTGUN) seen2 = 1;
++        else return 1;
++    }
++    if (!seen1 || !seen2) return 2;
++    // a gang the story has not armed banks nothing, whichever side the roll picks
++    for (int i = 0; i < 400; i++) {
++        if (VCModWeaponBankResolve(5, -1, WEAPONTYPE_UNARMED, WEAPONTYPE_UNARMED) != -1) return 3;
++        int32 w = VCModWeaponBankResolve(6, -1, WEAPONTYPE_UZI, WEAPONTYPE_UNARMED);
++        if (w != WEAPONTYPE_UZI && w != -1) return 4;
++    }
++    return 0;
++}
++'''))
++
++
++class TickTests(unittest.TestCase):
++    def test_grant_and_force_stay_in_the_resolve_branch(self):
++        # the skin and the GANGS tab are asked once per episode, never per frame
++        self.assertEqual(MOD.count("VCModGangPlayerGang(player)"), 1)
++        self.assertEqual(MOD.count("VCModGangWeaponOverride(gang)"), 1)
++        self.assertLess(MOD.index("VCModGangWeaponOverride(gang)"),
++                        MOD.index("VCModWeaponBankResolve(gang"))
++        self.assertIn("player->GiveDelayedWeapon((eWeaponType) nVCModWeaponBankTarget,",
++                      MOD)
++        self.assertIn("VCMOD_WEAPONBANK_AMMO\t25001", MOD)
++        self.assertIn("player->SetCurrentWeapon(slot)", MOD)
++        # stand-downs: dead forgets, cutscene and vehicle keep the episode
++        self.assertIn("player->DyingOrDead()", MOD)
++        self.assertIn("!player->IsPedInControl() || player->bInVehicle", MOD)
++        # toggle off is stock: no grant, no force, episode forgotten
++        self.assertIn("if (!bVCModWeaponBank)", MOD)
++        self.assertIn("extern bool bVCModWeaponBank;", MOD_H)
++        self.assertIn("void VCModWeaponBankTick(CPlayerPed *player);", MOD_H)
++        self.assertIn("int32 VCModWeaponBankResolve(int32 gang", MOD_H)
++
++    def test_name_exports_come_from_the_gangweapon_module(self):
++        self.assertIn("VCModGangWeapName(int32 weapon)", GANGWEAPON)
++        self.assertIn("VCModGangWeapGangName(int32 gang)", GANGWEAPON)
++        self.assertIn('#include "vcmodweaponbank.h"', MOD)
++
++
++class WiringTests(unittest.TestCase):
++    def test_player_hook_and_ini(self):
++        self.assertIn('#include "vcmodweaponbank.h"', PLAYER)
++        self.assertEqual(PLAYER.count("VCModWeaponBankTick(this);"), 1)
++        self.assertLess(PLAYER.index("VCModReconcilePedModel(this);"),
++                        PLAYER.index("VCModWeaponBankTick(this);"))
++        self.assertIn('#include "vcmodweaponbank.h"', RE3)
++        self.assertIn('ReadIniIfExists("VC Mods", "WeaponBank", &bVCModWeaponBank);',
++                      RE3)
++
++    def test_panel_row_above_the_gang_rows(self):
++        self.assertIn('#include "vcmodweaponbank.h"', PANEL)
++        row = re.search(
++            r'\{ "WEAPON BANK",\s*VCMOD_ROW_FLAG,\s*&bVCModWeaponBank,\s*'
++            r'"WeaponBank",\s*VCMOD_PAGE_NPC,', PANEL)
++        self.assertIsNotNone(row)
++        self.assertLess(PANEL.index('"WEAPON BANK"'), PANEL.index('"CUBANS"'))
++        self.assertIn('TWEAKBOOLN(bVCModWeaponBank, "weapon from worn gang skin")',
++                      PANEL)
++
++    def test_npc_suspend_holds_it_in_enum_order(self):
++        self.assertIn('#include "vcmodweaponbank.h"', SUSPEND)
++        self.assertRegex(SUSPEND, r'\{\s*&bVCModWeaponBank,\s*"weapon bank"\s*\}')
++        # held-flag order and resume-step order stay the same list
++        held = SUSPEND[SUSPEND.index("aVCModNpcHeld[] = {"):]
++        held = held[:held.index("};")]
++        self.assertLess(held.index("&bVCModPlayerDoomAim"),
++                        held.index("&bVCModWeaponBank"))
++        steps = SUSPEND[SUSPEND.index("enum eVCModNpcResumeStep"):]
++        steps = steps[:steps.index("};")]
++        self.assertLess(steps.index("VCMOD_NPC_RESUME_DOOM_AIM"),
++                        steps.index("VCMOD_NPC_RESUME_WEAPON_BANK"))
++        self.assertLess(steps.index("VCMOD_NPC_RESUME_WEAPON_BANK"),
++                        steps.index("VCMOD_NPC_RESUME_CREW"))
++        self.assertIn("case VCMOD_NPC_RESUME_WEAPON_BANK:\n\t\treturn abVCModNpcHeldOn[step];",
++                      SUSPEND)
++        self.assertIn("VCModNpcResumeFlag(VCMOD_NPC_RESUME_WEAPON_BANK)", SUSPEND)
 +
 +
 +if __name__ == "__main__":
