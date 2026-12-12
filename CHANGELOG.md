@@ -26,10 +26,16 @@ patch; regenerate it.
 
 - `vc-mods.patch` regenerated (354 files) and applied to a fresh `miami`
   checkout with the old librw pin: applied clean, Release build succeeded.
-- Installed as build 1088 with no session running.
+- Installed as build 1089 with no session running; the binary carries
+  commit `a21afa96` and build number 1089.
+- The published folder was copied to a clean directory and walked through the
+  second-machine path: `bootstrap.sh` (GitHub clone + patch), `build.sh`, and
+  `install.sh` into a fresh `GAME_DIR`. The bundle links only its own three
+  dylibs, is ad-hoc signed, and runs from wherever it is installed.
 - The 2026-12-10 mods backup's Flash FM `FLASH.ADF` was replaced with the
   2026-12-11 rebuild and its manifest regenerated, so one rsync restores the
-  working install. The cloud release of that backup still predates the swap.
+  working install. A fresh cloud release `mods-2026-12-12` was uploaded from
+  that folder (3 parts, archive sha256 `b0c4e7ae…`).
 
 ## Shipped — 2026-12-10
 

@@ -94,6 +94,33 @@ defined the tweak block compiles out and the mods stay off.
 Open the mod panel with `\` in game. The debug menu page **VC Mods** (Ctrl-M) is
 still there and drives the same variables.
 
+## Another Mac
+
+The code travels as the patch; the mod assets do not (they are Rockstar-derived
+and live only in `mods/`). On the second Mac:
+
+```
+xcode-select --install
+brew install cmake openal-soft mpg123 glfw
+scripts/bootstrap.sh ~/vc-mod/reVC      # clone upstream, apply the patch
+scripts/build.sh
+GAME_DIR=~/Games/VC scripts/install.sh  # bundle -> that Mac's game folder
+```
+
+Point `GAME_DIR` at the folder that has `data/`, `models/` and `audio/` (bring
+your own licensed copy). Then restore the mod packs into its `mods/` from the
+private backup (see `docs/INDEX.md`), keeping `mods.ini` order — a restore is
+one `rsync` with the game quit. `scripts/run.sh` does build, install and start
+in one step with the log visible.
+
+Two things are machine-local and must be redone there: `scripts/make-launcher.sh`
+writes the checkout's own path into the Dock app, and
+`~/Library/Application Support/reVC/` (settings, keybinds, saves) is not part of
+the repo — copy that folder too if the second Mac should start with the same
+switches and savegames. Intel and Apple Silicon are both handled: CMake takes
+the Homebrew prefix from `HOMEBREW_PREFIX` (with `/opt/homebrew` and
+`/usr/local` as fallbacks), and the bundle carries the three dylibs it links.
+
 ## The panel
 
 `src/extras/vcmodpanel.cpp` is the mod's whole control surface: the toggle

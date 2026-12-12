@@ -36,19 +36,18 @@ single live play-check list — never fork it into handoffs).
    `scripts/make-launcher.sh` if the checkout moves; never pin the
    build-tree app (same bundle id, no game data → folder chooser).
 5. **Mods (no re-downloading).** Local backup `backups/mods-2026-12-10/`
-   (6.1 GB) and cloud copy: private repo `RaccoonPie-314/vc-mods-backup`,
-   release `mods-2026-12-10` (tar.zst in 3 parts + manifests; archive
-   sha256 `7d02a69a…`). Restore is one rsync of its `mods/` into the game
-   folder with the game quit; verify with its `MANIFEST.sha256`. The local
-   folder was updated 2026-12-12: its `billie-jean/AUDIO/FLASH.ADF` is the
-   rebuilt 60:06 encode (sha256 `65e8a316…`, also at
-   `backups/billie-jean-2026-12-11/`) and its manifest was regenerated, so it
-   matches the installed tree byte for byte. The cloud release predates that
-   one-file swap; copy the local ADF over after a cloud restore until it is
-   re-uploaded. Cloud
-   restore: `gh release download mods-2026-12-10 -R
-   RaccoonPie-314/vc-mods-backup -p 'mods-2026-12-10.tar.zst.part-*'`,
-   concat in aa/ab/ac order, `zstd -d`, untar, rsync as above.
+   (6.1 GB, updated 2026-12-12) and cloud copy: private repo
+   `RaccoonPie-314/vc-mods-backup`, release `mods-2026-12-12`
+   (`mods-2026-12-12.tar.zst` split in 3 parts, archive sha256
+   `b0c4e7ae…`, per-part hashes in `PARTS.sha256`). Restore is one rsync of
+   its `mods/` into the game folder with the game quit; verify with its
+   `MANIFEST.sha256`. Cloud restore: `gh release download mods-2026-12-12 -R
+   RaccoonPie-314/vc-mods-backup -p 'mods-2026-12-12.tar.zst.part-*'`,
+   concat in aa/ab/ac order, `zstd -d`, untar, rsync as above. Both copies
+   carry the 2026-12-11 Flash FM rebuild (`billie-jean/AUDIO/FLASH.ADF`,
+   sha256 `65e8a316…`, 60:06, song at the new-game slot), so a restore keeps
+   Billie Jean; the older release `mods-2026-12-10` still has the 55:34
+   overlay and must not be used alone.
    `mods.ini` order is data (later lines win), cap is 8 packs
    (`MAX_MODS` in `FileMgr.h`). Current order: `foundry-base, wheels,
    billie-jean, foundry-models, foundry-world, foundry-ui, hd-icons,
