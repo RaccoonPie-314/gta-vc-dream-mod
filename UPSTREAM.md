@@ -21,6 +21,7 @@ Rendering source locks:
 
 Mod commits on top of it:
 
+    a21afa96 Bank police bodies' stock loadout; re-grant a missing banked gun
     e274514d Add the WEAPON BANK switch: a worn gang skin locks in its gun
     fbe8b60a Keep Tommy's player idle animations out of NPC mode
     03e4f1c5 Hold the spawned gang on the leader's target through his aim pauses
@@ -94,9 +95,9 @@ Usage record for the build of this folder:
 
     System:   macOS arm64
     Operator: RaccoonPie-314
-    Date:     2026-12-11T08:40:45Z
+    Date:     2026-12-12T13:54:44Z
     Target:   https://github.com/mrxenginner/reVC
-    Hash:     62530f81bb4781400073edcd305fa2d6e1849bc6ee5c56f9f331706fa444f8ad
+    Hash:     cba031929329789e0d0632bfd7fb016bcc305a42af46ccffeaf14a239b67d0f9
 
 ## Rebuilding
 

@@ -5,6 +5,32 @@ All the work sits on branch `vcmods` in the reVC checkout, ahead of the upstream
 generated from `git diff miami..vcmods` by `scripts/sync.sh`. Don't hand-edit the
 patch; regenerate it.
 
+## Shipped — 2026-12-12, `a21afa96`
+
+### Weapon bank inside BECOME NPC
+
+- **`WEAPON BANK`** now runs only while BECOME NPC owns the body. Outside the
+  mode the player is stock Tommy with his own loadout, and the episode starts
+  fresh with the next mode; the switch keeps the player's value.
+- A police body banks the loadout its stock `CCopPed` constructor carries —
+  street cop Colt .45, FBI MP5, SWAT and Miami Vice Uzi — instead of falling
+  through the gang gate empty-handed. The army model stays the ninth gang's M4.
+- A banked gun missing from its slot (mission strip, same-slot pickup, a
+  granted-then-consumed throw) is granted again with the stock gang ammo and
+  held, instead of leaving the lock with nothing to hold.
+- Left the BECOME NPC suspend set: the mode is the bank's only home now, so
+  forcing it off there would stop it from ever running.
+- Panel info: "in NPC mode: gang or cop skin locks its gun".
+
+### Install and rebuild checked
+
+- `vc-mods.patch` regenerated (354 files) and applied to a fresh `miami`
+  checkout with the old librw pin: applied clean, Release build succeeded.
+- Installed as build 1088 with no session running.
+- The 2026-12-10 mods backup's Flash FM `FLASH.ADF` was replaced with the
+  2026-12-11 rebuild and its manifest regenerated, so one rsync restores the
+  working install. The cloud release of that backup still predates the swap.
+
 ## Shipped — 2026-12-10
 
 ### Drive free cam switch

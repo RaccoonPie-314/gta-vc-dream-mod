@@ -20829,10 +20829,10 @@ index 00000000..25e139fc
 +#endif
 diff --git a/src/extras/vcmodnpcsuspend.cpp b/src/extras/vcmodnpcsuspend.cpp
 new file mode 100644
-index 00000000..1ce25fb7
+index 00000000..6035fc41
 --- /dev/null
 +++ b/src/extras/vcmodnpcsuspend.cpp
-@@ -0,0 +1,322 @@
+@@ -0,0 +1,314 @@
 +#include "common.h"
 +
 +#include <stdio.h>
@@ -20845,7 +20845,6 @@ index 00000000..1ce25fb7
 +#include "vcmodride.h"
 +#include "vcmodchase.h"
 +#include "vcmodhud.h"
-+#include "vcmodweaponbank.h"
 +
 +#include "Ped.h"
 +#include "PlayerInfo.h"
@@ -20854,8 +20853,7 @@ index 00000000..1ce25fb7
 +
 +// BECOME NPC shares the street with a few switches and commands and cannot run
 +// beside them: STREET IDLE would hand the body back to a wait and a pair chat,
-+// NPC DOOM AIM would scatter his shots under the mode's own ped accuracy, a
-+// locked weapon bank would fight the ped fight's own weapon choice, the
++// NPC DOOM AIM would scatter his shots under the mode's own ped accuracy, the
 +// crew and the chauffeur would own his seats, and a chase stages or teleports the
 +// body it runs with. They are put down on the mode's on-edge and handed back one
 +// at a time afterwards; re-enabling them together is what left the body owned
@@ -20876,7 +20874,6 @@ index 00000000..1ce25fb7
 +static VCModNpcHeldFlag aVCModNpcHeld[] = {
 +	{ &bVCModStreetIdle,    "street idle" },
 +	{ &bVCModPlayerDoomAim, "npc doom aim" },
-+	{ &bVCModWeaponBank,    "weapon bank" },
 +};
 +
 +static bool abVCModNpcHeldOn[ARRAY_SIZE(aVCModNpcHeld)];
@@ -20893,7 +20890,6 @@ index 00000000..1ce25fb7
 +{
 +	VCMOD_NPC_RESUME_STREET_IDLE,
 +	VCMOD_NPC_RESUME_DOOM_AIM,
-+	VCMOD_NPC_RESUME_WEAPON_BANK,
 +	VCMOD_NPC_RESUME_CREW,
 +	VCMOD_NPC_RESUME_DRIVER,
 +	VCMOD_NPC_RESUME_STEPS,
@@ -20933,7 +20929,6 @@ index 00000000..1ce25fb7
 +	switch (step) {
 +	case VCMOD_NPC_RESUME_STREET_IDLE:
 +	case VCMOD_NPC_RESUME_DOOM_AIM:
-+	case VCMOD_NPC_RESUME_WEAPON_BANK:
 +		return abVCModNpcHeldOn[step];
 +	case VCMOD_NPC_RESUME_CREW:
 +		return bVCModNpcCrewHeld;
@@ -21054,9 +21049,6 @@ index 00000000..1ce25fb7
 +		return;
 +	case VCMOD_NPC_RESUME_DOOM_AIM:
 +		VCModNpcResumeFlag(VCMOD_NPC_RESUME_DOOM_AIM);
-+		return;
-+	case VCMOD_NPC_RESUME_WEAPON_BANK:
-+		VCModNpcResumeFlag(VCMOD_NPC_RESUME_WEAPON_BANK);
 +		return;
 +
 +	case VCMOD_NPC_RESUME_CREW:
@@ -23904,7 +23896,7 @@ index 00000000..1d82231b
 +#endif
 diff --git a/src/extras/vcmodpanelregistry.cpp b/src/extras/vcmodpanelregistry.cpp
 new file mode 100644
-index 00000000..7b0edec2
+index 00000000..2eda1151
 --- /dev/null
 +++ b/src/extras/vcmodpanelregistry.cpp
 @@ -0,0 +1,1410 @@
@@ -24536,7 +24528,7 @@ index 00000000..7b0edec2
 +	{ "JP VERCETTI",     VCMOD_ROW_CYCLE,   nil,                   "JpVercetti",     VCMOD_PAGE_NPC, &aVCModJpVercettiCycle, -1,
 +	  "Vercetti gang wears the JP bodies", "new gang spawns only" },
 +	{ "WEAPON BANK",     VCMOD_ROW_FLAG,    &bVCModWeaponBank,   "WeaponBank",     VCMOD_PAGE_NPC, nil, -1,
-+	  "worn gang skin locks in its gang weapon", "locked while worn; replaces same-slot gun" },
++	  "in NPC mode: gang or cop skin locks its gun", "locked while worn; replaces same-slot gun" },
 +	{ "CUBANS",          VCMOD_ROW_GANGWEAPON, nil,                nil,              VCMOD_PAGE_NPC, nil, 0,
 +	  "what this gang's street spawns carry", "new street spawns only; missions keep theirs" },
 +	{ "HAITIANS",        VCMOD_ROW_GANGWEAPON, nil,                nil,              VCMOD_PAGE_NPC, nil, 1,
@@ -31927,10 +31919,10 @@ index 00000000..7ba46330
 +#endif
 diff --git a/src/extras/vcmodweaponbank.cpp b/src/extras/vcmodweaponbank.cpp
 new file mode 100644
-index 00000000..ea79fd7d
+index 00000000..34d77378
 --- /dev/null
 +++ b/src/extras/vcmodweaponbank.cpp
-@@ -0,0 +1,124 @@
+@@ -0,0 +1,229 @@
 +#include "common.h"
 +
 +#include <stdio.h>
@@ -31939,24 +31931,29 @@ index 00000000..ea79fd7d
 +
 +#include "vcmodgang.h"
 +#include "vcmodgangweapon.h"
++#include "vcmodnpc.h"
 +
 +#include "Gangs.h"
 +#include "General.h"
++#include "ModelIndices.h"
 +#include "PedType.h"
 +#include "PlayerPed.h"
 +#include "WeaponInfo.h"
 +#include "WeaponType.h"
 +
-+// the stock gang-spawn amount; granted once per wear, and GiveWeapon tops
-+// the ammo up toward the 99999 cap when the gun is already owned
++// the stock gang-spawn amount, granted with the bank and again when the gun
++// leaves the inventory; GiveWeapon tops the ammo up toward the 99999 cap when
++// the gun is already owned
 +#define VCMOD_WEAPONBANK_AMMO	25001
 +
 +bool bVCModWeaponBank;
 +
-+// the live episode: which gang is worn, what it resolved to, and the
-+// signature it resolved from, so a GANGS-tab repick or a story swap of the
-+// gang's pair re-resolves while a RANDOM roll holds for the whole wear
++// the live episode: which body is worn (a gang index, or a police class with
++// the gang at -1), what it resolved to, and the signature it resolved from,
++// so a GANGS-tab repick or a story swap of the gang's pair re-resolves while
++// a RANDOM roll holds for the whole wear
 +static int32 nVCModWeaponBankGang = -1;
++static int32 nVCModWeaponBankCop = -1;
 +static int32 nVCModWeaponBankTarget = -1;
 +static int32 nVCModWeaponBankMode = -1;
 +static int32 nVCModWeaponBankCustom = -1;
@@ -31967,6 +31964,7 @@ index 00000000..ea79fd7d
 +VCModWeaponBankForget(void)
 +{
 +	nVCModWeaponBankGang = -1;
++	nVCModWeaponBankCop = -1;
 +	nVCModWeaponBankTarget = -1;
 +	nVCModWeaponBankMode = -1;
 +	nVCModWeaponBankCustom = -1;
@@ -31991,10 +31989,79 @@ index 00000000..ea79fd7d
 +	return weapon == WEAPONTYPE_UNARMED ? -1 : weapon;
 +}
 +
++// the police bodies, by the loadout their stock CCopPed constructor carries
++// (CopPed.cpp): the street cop's delayed Colt .45, the FBI's MP5, SWAT's and
++// the Miami Vice men's Uzi
++enum eVCModWeaponBankCop
++{
++	VCMOD_WEAPONBANK_COP_STREET,
++	VCMOD_WEAPONBANK_COP_FBI,
++	VCMOD_WEAPONBANK_COP_SWAT,
++	VCMOD_WEAPONBANK_COP_VICE,
++	VCMOD_WEAPONBANK_COP_CLASSES
++};
++
++int32
++VCModWeaponBankCopClass(int32 modelIndex)
++{
++	switch (modelIndex) {
++	case MI_COP:
++		return VCMOD_WEAPONBANK_COP_STREET;
++	case MI_FBI:
++		return VCMOD_WEAPONBANK_COP_FBI;
++	case MI_SWAT:
++		return VCMOD_WEAPONBANK_COP_SWAT;
++	case MI_VICE1:
++	case MI_VICE2:
++	case MI_VICE3:
++	case MI_VICE4:
++	case MI_VICE5:
++	case MI_VICE6:
++	case MI_VICE7:
++	case MI_VICE8:
++		return VCMOD_WEAPONBANK_COP_VICE;
++	}
++	return -1;
++}
++
++int32
++VCModWeaponBankCopWeapon(int32 copClass)
++{
++	switch (copClass) {
++	case VCMOD_WEAPONBANK_COP_STREET:
++		return WEAPONTYPE_COLT45;
++	case VCMOD_WEAPONBANK_COP_FBI:
++		return WEAPONTYPE_MP5;
++	case VCMOD_WEAPONBANK_COP_SWAT:
++	case VCMOD_WEAPONBANK_COP_VICE:
++		return WEAPONTYPE_UZI;
++	}
++	return -1;
++}
++
++const char *
++VCModWeaponBankCopName(int32 copClass)
++{
++	switch (copClass) {
++	case VCMOD_WEAPONBANK_COP_STREET:
++		return "cop";
++	case VCMOD_WEAPONBANK_COP_FBI:
++		return "FBI";
++	case VCMOD_WEAPONBANK_COP_SWAT:
++		return "SWAT";
++	case VCMOD_WEAPONBANK_COP_VICE:
++		return "Miami Vice";
++	}
++	return "none";
++}
++
 +void
 +VCModWeaponBankTick(CPlayerPed *player)
 +{
-+	if (!bVCModWeaponBank) {
++	// the bank runs only while BECOME NPC owns the body; outside it the player
++	// is stock Tommy with his own loadout, so the episode is forgotten and the
++	// next mode starts it fresh
++	if (!bVCModWeaponBank || !bVCModNpcMode) {
 +		VCModWeaponBankForget();
 +		return;
 +	}
@@ -32012,66 +32079,98 @@ index 00000000..ea79fd7d
 +	if (!player->IsPedInControl() || player->bInVehicle)
 +		return;
 +
-+	int32 gangType = VCModGangPlayerGang(player);
-+	if (gangType < PEDTYPE_GANG1 || gangType > PEDTYPE_GANG9) {
-+		VCModWeaponBankForget();
-+		return;
++	// a police body banks its cop loadout, whatever profile the mode runs:
++	// the weapon follows the worn skin, and a SWAT body read through the gang
++	// profile would otherwise bank some other gang's pair. The army model is
++	// not a police class here; it stays the ninth gang's M4.
++	int32 copClass = VCModWeaponBankCopClass(player->GetModelIndex());
++	int32 gang = -1;
++	int32 mode = -1;
++	int32 custom = -1;
++	int32 weapon1 = -1;
++	int32 weapon2 = -1;
++	if (copClass < 0) {
++		int32 gangType = VCModGangPlayerGang(player);
++		if (gangType < PEDTYPE_GANG1 || gangType > PEDTYPE_GANG9) {
++			VCModWeaponBankForget();
++			return;
++		}
++		gang = gangType - PEDTYPE_GANG1;
++		mode = VCModGangWeapMode(gang);
++		custom = mode == VCMOD_GANGWEAP_CUSTOM ? VCModGangWeapType(gang) : -1;
++		CGangInfo *info = CGangs::GetGangInfo(gang);
++		weapon1 = info->m_Weapon1;
++		weapon2 = info->m_Weapon2;
 +	}
-+	int32 gang = gangType - PEDTYPE_GANG1;
-+
-+	int32 mode = VCModGangWeapMode(gang);
-+	int32 custom = mode == VCMOD_GANGWEAP_CUSTOM ? VCModGangWeapType(gang) : -1;
-+	CGangInfo *info = CGangs::GetGangInfo(gang);
-+	int32 weapon1 = info->m_Weapon1;
-+	int32 weapon2 = info->m_Weapon2;
-+
-+	if (gang != nVCModWeaponBankGang || mode != nVCModWeaponBankMode
-+	    || custom != nVCModWeaponBankCustom
-+	    || (mode == VCMOD_GANGWEAP_DEFAULT
-+	        && (weapon1 != nVCModWeaponBankWeapon1 || weapon2 != nVCModWeaponBankWeapon2))) {
-+		// the override is asked only here, never per frame: RANDOM rolls
-+		// once per wear and holds
-+		int32 overrideWeapon = VCModGangWeaponOverride(gang);
-+		nVCModWeaponBankTarget = VCModWeaponBankResolve(gang, overrideWeapon, weapon1, weapon2);
++	if (gang != nVCModWeaponBankGang || copClass != nVCModWeaponBankCop
++	    || (gang >= 0 && (mode != nVCModWeaponBankMode
++	        || custom != nVCModWeaponBankCustom
++	        || (mode == VCMOD_GANGWEAP_DEFAULT
++	            && (weapon1 != nVCModWeaponBankWeapon1 || weapon2 != nVCModWeaponBankWeapon2))))) {
++		if (gang >= 0) {
++			// the override is asked only here, never per frame: RANDOM rolls
++			// once per wear and holds
++			int32 overrideWeapon = VCModGangWeaponOverride(gang);
++			nVCModWeaponBankTarget = VCModWeaponBankResolve(gang, overrideWeapon, weapon1, weapon2);
++		} else {
++			nVCModWeaponBankTarget = VCModWeaponBankCopWeapon(copClass);
++		}
 +		nVCModWeaponBankGang = gang;
++		nVCModWeaponBankCop = copClass;
 +		nVCModWeaponBankMode = mode;
 +		nVCModWeaponBankCustom = custom;
 +		nVCModWeaponBankWeapon1 = weapon1;
 +		nVCModWeaponBankWeapon2 = weapon2;
++		const char *bodyName = gang >= 0 ? VCModGangWeapGangName(gang)
++		                                 : VCModWeaponBankCopName(copClass);
 +		if (nVCModWeaponBankTarget >= 0) {
 +			fprintf(stderr, "VCMOD weapon bank: %s %s\n",
-+				VCModGangWeapGangName(gang), VCModGangWeapName(nVCModWeaponBankTarget));
++				bodyName, VCModGangWeapName(nVCModWeaponBankTarget));
 +			if (nVCModWeaponBankTarget != WEAPONTYPE_UNARMED)
 +				player->GiveDelayedWeapon((eWeaponType) nVCModWeaponBankTarget,
 +				                          VCMOD_WEAPONBANK_AMMO);
 +		} else {
-+			fprintf(stderr, "VCMOD weapon bank: %s none\n", VCModGangWeapGangName(gang));
++			fprintf(stderr, "VCMOD weapon bank: %s none\n", bodyName);
 +		}
 +	}
 +
 +	if (nVCModWeaponBankTarget < 0)
 +		return;
-+	int32 slot = CWeaponInfo::GetWeaponInfo((eWeaponType) nVCModWeaponBankTarget)->m_nWeaponSlot;
++	int32 target = nVCModWeaponBankTarget;
++	int32 slot = CWeaponInfo::GetWeaponInfo((eWeaponType) target)->m_nWeaponSlot;
++	// the banked gun itself has to sit in the slot, not just some gun: a
++	// mission strip or a pickup of another gun in the same slot leaves the
++	// bank with nothing to hold. Grant it again (stock GiveWeapon replaces the
++	// same-slot gun) and let the switch follow once the model lands.
++	if (target != WEAPONTYPE_UNARMED &&
++	    player->GetWeapon(slot).m_eWeaponType != (eWeaponType) target) {
++		if (player->m_delayedWeapon != (eWeaponType) target)
++			player->GiveDelayedWeapon((eWeaponType) target,
++			                          VCMOD_WEAPONBANK_AMMO);
++		return;
++	}
 +	if (player->m_currentWeapon != slot && player->HasWeaponSlot(slot))
 +		player->SetCurrentWeapon(slot);
 +}
 diff --git a/src/extras/vcmodweaponbank.h b/src/extras/vcmodweaponbank.h
 new file mode 100644
-index 00000000..9ee9b794
+index 00000000..2a289f54
 --- /dev/null
 +++ b/src/extras/vcmodweaponbank.h
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,31 @@
 +#ifndef VCMODWEAPONBANK_H
 +#define VCMODWEAPONBANK_H
 +
 +class CPlayerPed;
 +
-+// WEAPON BANK: while on, the worn gang body banks its gang's weapon. The
-+// weapon follows the GANGS tab (custom picks pin it, random rolls once per
-+// wear, default rolls the stock pair like a street spawn, and the army
-+// gang banks the M4 its men carry). Granted once per wear with the stock
-+// gang ammo and held in hand while the skin stays worn; toggle-off or a
-+// non-gang body ends the lock and leaves the gun in the inventory.
++// WEAPON BANK: while on, and only while BECOME NPC is active, the worn gang
++// body banks its gang's weapon. The weapon follows the GANGS tab (custom picks
++// pin it, random rolls once per wear, default rolls the stock pair like a
++// street spawn, and the army gang banks the M4 its men carry). A police body
++// banks the loadout its stock cop constructor carries instead. Granted with
++// the stock gang ammo whenever the gun is not in the inventory and held in
++// hand while the skin stays worn; toggle-off, any other body or leaving NPC
++// mode ends the lock and leaves the gun in the inventory.
 +
 +extern bool bVCModWeaponBank;
 +
@@ -32081,6 +32180,13 @@ index 00000000..9ee9b794
 +// the gang has none. overrideWeapon is VCModGangWeaponOverride's answer
 +// (-1 at DEFAULT); weapon1/weapon2 are the gang's live stock pair
 +int32 VCModWeaponBankResolve(int32 gang, int32 overrideWeapon, int32 weapon1, int32 weapon2);
++
++// the police body a model banks as (street cop, FBI, SWAT, Miami Vice), or -1
++// for every other model: the stock CCopPed loadouts — Colt .45, MP5, Uzi, Uzi.
++// The army model is not a police body here; it stays the ninth gang's M4
++int32 VCModWeaponBankCopClass(int32 modelIndex);
++int32 VCModWeaponBankCopWeapon(int32 copClass);
++const char *VCModWeaponBankCopName(int32 copClass);
 +
 +#endif
 diff --git a/src/extras/vcmodwheel.cpp b/src/extras/vcmodwheel.cpp
@@ -62556,17 +62662,16 @@ index 00000000..3f114048
 +    unittest.main()
 diff --git a/utils/test_vc_npcsuspend.py b/utils/test_vc_npcsuspend.py
 new file mode 100644
-index 00000000..73294248
+index 00000000..6d78e48e
 --- /dev/null
 +++ b/utils/test_vc_npcsuspend.py
-@@ -0,0 +1,333 @@
+@@ -0,0 +1,330 @@
 +#!/usr/bin/env python3
 +"""BECOME NPC's suspend set: the switches it holds and the commands it takes down
 +come back one at a time after the mode goes off, with the player's own values.
 +
-+The set is STREET IDLE, NPC DOOM AIM (the mode fires with its own ped
-+accuracy) and WEAPON BANK (a locked weapon would fight the ped fight's own
-+weapon choice), the crew and the chauffeur (they would own his seats), and the chase
++The set is STREET IDLE and NPC DOOM AIM (the mode fires with its own ped
++accuracy), the crew and the chauffeur (they would own his seats), and the chase
 +(it stages and teleports the body). The gang hunt is not in the set: it only
 +orders its own attackers, so both features run together. Re-enabling a held
 +setting together is what left the body owned twice, so the queue is driven here
@@ -62588,7 +62693,6 @@ index 00000000..73294248
 +bool bVCModNpcMode;
 +bool bVCModStreetIdle;
 +bool bVCModPlayerDoomAim;
-+bool bVCModWeaponBank;
 +
 +enum { VCMOD_CREW_NONE, VCMOD_CREW_APPROACH, VCMOD_CREW_DISMISS_WAIT };
 +int32 g_crewPhase;
@@ -62638,7 +62742,6 @@ index 00000000..73294248
 +    bVCModNpcMode = false;
 +    bVCModStreetIdle = false;
 +    bVCModPlayerDoomAim = false;
-+    bVCModWeaponBank = false;
 +    g_crewPhase = VCMOD_CREW_NONE;
 +    g_crewCalls = 0;
 +    g_driverCalls = 0;
@@ -71189,14 +71292,16 @@ index 00000000..d28c9aa7
 +    unittest.main()
 diff --git a/utils/test_vc_weaponbank.py b/utils/test_vc_weaponbank.py
 new file mode 100644
-index 00000000..56faeab3
+index 00000000..79d0fea3
 --- /dev/null
 +++ b/utils/test_vc_weaponbank.py
-@@ -0,0 +1,153 @@
+@@ -0,0 +1,235 @@
 +#!/usr/bin/env python3
-+"""WEAPON BANK: the worn gang skin's weapon — the resolve decision (GANGS-tab
-+override, stock 50/50, army M4), the per-frame tick that grants and holds it,
-+and the wiring (player hook, panel row, ini, NPC suspend)."""
++"""WEAPON BANK: the worn body's weapon — the resolve decision (GANGS-tab
++override, stock 50/50, army M4), the police loadouts (street Colt .45, FBI
++MP5, SWAT/Vice Uzi), the per-frame tick that grants and holds it while BECOME
++NPC is on, and the wiring (player hook, panel row, ini, and the suspend set
++it no longer joins)."""
 +import re
 +import unittest
 +from pathlib import Path
@@ -71216,6 +71321,9 @@ index 00000000..56faeab3
 +    "vcmodpanelinternal.h"))
 +
 +RESOLVE = "int32\n" + braced(MOD, "VCModWeaponBankResolve(int32 gang")
++COPCLASS = "int32\n" + braced(MOD, "VCModWeaponBankCopClass(int32 modelIndex)")
++COPWEAPON = "int32\n" + braced(MOD, "VCModWeaponBankCopWeapon(int32 copClass)")
++COPNAME = "const char *\n" + braced(MOD, "VCModWeaponBankCopName(int32 copClass)")
 +WEAPON_ENUM = WEAPON_H[WEAPON_H.index("enum eWeaponType"):
 +                       WEAPON_H.index("enum {")]
 +
@@ -71228,9 +71336,29 @@ index 00000000..56faeab3
 +};
 +'''
 +
++# stand-in model indices: only equality (and the Vice run's contiguity) matter
++MI_STUBS = r'''
++enum {
++    MI_PLAYER = 0, MI_ARMY = 90,
++    MI_COP = 100, MI_FBI = 101, MI_SWAT = 102,
++    MI_VICE1 = 110, MI_VICE2 = 111, MI_VICE3 = 112, MI_VICE4 = 113,
++    MI_VICE5 = 114, MI_VICE6 = 115, MI_VICE7 = 116, MI_VICE8 = 117,
++};
++enum eVCModWeaponBankCop {
++    VCMOD_WEAPONBANK_COP_STREET, VCMOD_WEAPONBANK_COP_FBI,
++    VCMOD_WEAPONBANK_COP_SWAT, VCMOD_WEAPONBANK_COP_VICE,
++};
++'''
++
 +
 +def module_program(driver):
 +    return (ENGINE_STUBS + STUBS + WEAPON_ENUM + "\n" + RESOLVE + "\n"
++            + driver + "\n")
++
++
++def cop_program(driver):
++    return (ENGINE_STUBS + STUBS + MI_STUBS + WEAPON_ENUM + "\n"
++            + COPCLASS + "\n" + COPWEAPON + "\n" + COPNAME + "\n"
 +            + driver + "\n")
 +
 +
@@ -71279,6 +71407,47 @@ index 00000000..56faeab3
 +'''))
 +
 +
++class CopBodyTests(unittest.TestCase):
++    def test_police_bodies_bank_their_stock_cop_loadout(self):
++        # the loadouts CCopPed's constructor gives (CopPed.cpp): street Colt
++        # .45, FBI MP5, SWAT and Miami Vice Uzi
++        run_cpp(cop_program(r'''
++int main(void) {
++    if (VCModWeaponBankCopWeapon(VCModWeaponBankCopClass(MI_COP)) != WEAPONTYPE_COLT45) return 1;
++    if (VCModWeaponBankCopWeapon(VCModWeaponBankCopClass(MI_FBI)) != WEAPONTYPE_MP5) return 2;
++    if (VCModWeaponBankCopWeapon(VCModWeaponBankCopClass(MI_SWAT)) != WEAPONTYPE_UZI) return 3;
++    if (VCModWeaponBankCopWeapon(VCModWeaponBankCopClass(MI_VICE1)) != WEAPONTYPE_UZI) return 4;
++    if (VCModWeaponBankCopWeapon(VCModWeaponBankCopClass(MI_VICE8)) != WEAPONTYPE_UZI) return 5;
++    return 0;
++}
++'''))
++
++    def test_non_police_models_have_no_cop_class(self):
++        # the army model stays the ninth gang's M4; Tommy and gang bodies are
++        # not police classes either
++        run_cpp(cop_program(r'''
++int main(void) {
++    if (VCModWeaponBankCopClass(MI_ARMY) != -1) return 1;
++    if (VCModWeaponBankCopClass(MI_PLAYER) != -1) return 2;
++    if (VCModWeaponBankCopClass(9999) != -1) return 3;
++    if (VCModWeaponBankCopWeapon(-1) != -1) return 4;
++    // the four police classes are distinct episode signatures
++    int32 seen[4];
++    seen[0] = VCModWeaponBankCopClass(MI_COP);
++    seen[1] = VCModWeaponBankCopClass(MI_FBI);
++    seen[2] = VCModWeaponBankCopClass(MI_SWAT);
++    seen[3] = VCModWeaponBankCopClass(MI_VICE1);
++    for (int i = 0; i < 4; i++)
++        for (int j = i + 1; j < 4; j++)
++            if (seen[i] == seen[j]) return 5;
++    // every Vice variant shares one class, so a variant swap does not re-bank
++    if (VCModWeaponBankCopClass(MI_VICE2) != seen[3]) return 6;
++    if (VCModWeaponBankCopName(seen[2]) == nil || !VCModWeaponBankCopName(seen[2])[0]) return 7;
++    return 0;
++}
++'''))
++
++
 +class TickTests(unittest.TestCase):
 +    def test_grant_and_force_stay_in_the_resolve_branch(self):
 +        # the skin and the GANGS tab are asked once per episode, never per frame
@@ -71294,10 +71463,36 @@ index 00000000..56faeab3
 +        self.assertIn("player->DyingOrDead()", MOD)
 +        self.assertIn("!player->IsPedInControl() || player->bInVehicle", MOD)
 +        # toggle off is stock: no grant, no force, episode forgotten
-+        self.assertIn("if (!bVCModWeaponBank)", MOD)
++        self.assertIn("if (!bVCModWeaponBank || !bVCModNpcMode)", MOD)
++        self.assertIn('#include "vcmodnpc.h"', MOD)
 +        self.assertIn("extern bool bVCModWeaponBank;", MOD_H)
 +        self.assertIn("void VCModWeaponBankTick(CPlayerPed *player);", MOD_H)
 +        self.assertIn("int32 VCModWeaponBankResolve(int32 gang", MOD_H)
++
++    def test_a_missing_gun_is_granted_again(self):
++        # the slot must hold the banked gun itself, not any gun of that slot
++        self.assertIn("player->GetWeapon(slot).m_eWeaponType != (eWeaponType) target",
++                      MOD)
++        # ...and a strip (or a same-slot pickup) re-grants it with the stock ammo
++        self.assertIn("player->m_delayedWeapon != (eWeaponType) target", MOD)
++        self.assertIn("player->GiveDelayedWeapon((eWeaponType) target,", MOD)
++        self.assertEqual(MOD.count("VCMOD_WEAPONBANK_AMMO"), 3)
++
++    def test_police_bodies_are_asked_before_the_gang_gate(self):
++        # a SWAT body is PEDTYPE_COP, so the gang answer alone would bank
++        # nothing and an empty inventory would stay empty: the cop class is
++        # asked from the model first, and only a non-cop body reaches the gang
++        self.assertEqual(MOD.count("VCModWeaponBankCopClass(player->GetModelIndex())"), 1)
++        self.assertLess(MOD.index("VCModWeaponBankCopClass(player->GetModelIndex())"),
++                        MOD.index("VCModGangPlayerGang(player)"))
++        self.assertIn("if (copClass < 0) {", MOD)
++        self.assertIn("nVCModWeaponBankTarget = VCModWeaponBankCopWeapon(copClass);",
++                      MOD)
++        self.assertIn("copClass != nVCModWeaponBankCop", MOD)
++        self.assertIn("int32 VCModWeaponBankCopClass(int32 modelIndex);", MOD_H)
++        self.assertIn("int32 VCModWeaponBankCopWeapon(int32 copClass);", MOD_H)
++        self.assertIn("const char *VCModWeaponBankCopName(int32 copClass);", MOD_H)
++        self.assertIn('#include "ModelIndices.h"', MOD)
 +
 +    def test_name_exports_come_from_the_gangweapon_module(self):
 +        self.assertIn("VCModGangWeapName(int32 weapon)", GANGWEAPON)
@@ -71325,23 +71520,13 @@ index 00000000..56faeab3
 +        self.assertIn('TWEAKBOOLN(bVCModWeaponBank, "weapon from worn gang skin")',
 +                      PANEL)
 +
-+    def test_npc_suspend_holds_it_in_enum_order(self):
-+        self.assertIn('#include "vcmodweaponbank.h"', SUSPEND)
-+        self.assertRegex(SUSPEND, r'\{\s*&bVCModWeaponBank,\s*"weapon bank"\s*\}')
-+        # held-flag order and resume-step order stay the same list
-+        held = SUSPEND[SUSPEND.index("aVCModNpcHeld[] = {"):]
-+        held = held[:held.index("};")]
-+        self.assertLess(held.index("&bVCModPlayerDoomAim"),
-+                        held.index("&bVCModWeaponBank"))
-+        steps = SUSPEND[SUSPEND.index("enum eVCModNpcResumeStep"):]
-+        steps = steps[:steps.index("};")]
-+        self.assertLess(steps.index("VCMOD_NPC_RESUME_DOOM_AIM"),
-+                        steps.index("VCMOD_NPC_RESUME_WEAPON_BANK"))
-+        self.assertLess(steps.index("VCMOD_NPC_RESUME_WEAPON_BANK"),
-+                        steps.index("VCMOD_NPC_RESUME_CREW"))
-+        self.assertIn("case VCMOD_NPC_RESUME_WEAPON_BANK:\n\t\treturn abVCModNpcHeldOn[step];",
-+                      SUSPEND)
-+        self.assertIn("VCModNpcResumeFlag(VCMOD_NPC_RESUME_WEAPON_BANK)", SUSPEND)
++    def test_npc_mode_owns_the_switch_instead_of_the_suspend_set(self):
++        # the bank is gated in its own tick, so the mode must not force it off
++        # and hand it back: it has to keep running inside BECOME NPC
++        self.assertNotIn("bVCModWeaponBank", SUSPEND)
++        self.assertNotIn("VCMOD_NPC_RESUME_WEAPON_BANK", SUSPEND)
++        self.assertIn('#include "vcmodnpc.h"', MOD)
++        self.assertIn("!bVCModNpcMode", MOD)
 +
 +
 +if __name__ == "__main__":

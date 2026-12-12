@@ -1,5 +1,9 @@
 # Handoff: publish the WEAPON BANK switch
 
+> Superseded in part 2026-12-11: the bank now runs only inside BECOME NPC and
+> re-grants the gun when it is missing. See
+> `2026-12-11-weapon-bank-npc-gate.md`.
+
 Date: 2026-12-11
 Repo: `vc-mod/reVC`, branch `vcmods`, HEAD `e274514d`
 Public: `RaccoonPie-314/gta-vc-dream-mod`, `main`, HEAD `761df33`

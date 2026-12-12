@@ -39,7 +39,13 @@ single live play-check list — never fork it into handoffs).
    (6.1 GB) and cloud copy: private repo `RaccoonPie-314/vc-mods-backup`,
    release `mods-2026-12-10` (tar.zst in 3 parts + manifests; archive
    sha256 `7d02a69a…`). Restore is one rsync of its `mods/` into the game
-   folder with the game quit; verify with its `MANIFEST.sha256`. Cloud
+   folder with the game quit; verify with its `MANIFEST.sha256`. The local
+   folder was updated 2026-12-12: its `billie-jean/AUDIO/FLASH.ADF` is the
+   rebuilt 60:06 encode (sha256 `65e8a316…`, also at
+   `backups/billie-jean-2026-12-11/`) and its manifest was regenerated, so it
+   matches the installed tree byte for byte. The cloud release predates that
+   one-file swap; copy the local ADF over after a cloud restore until it is
+   re-uploaded. Cloud
    restore: `gh release download mods-2026-12-10 -R
    RaccoonPie-314/vc-mods-backup -p 'mods-2026-12-10.tar.zst.part-*'`,
    concat in aa/ab/ac order, `zstd -d`, untar, rsync as above.
@@ -55,7 +61,7 @@ single live play-check list — never fork it into handoffs).
 6. **Tests.** From the `vc-mod` root (cwd matters — `test_vc_trails.py`
    reads a relative path):
    `python3 -m unittest discover -s reVC/utils -p 'test_vc_*.py'`
-   (1111 OK at 2026-12-10). New panel row ⇒ update row-count and
+   (1133 OK at 2026-12-12). New panel row ⇒ update row-count and
    master-sweep pins and the compiled stubs in `test_vc_adrenaline.py` /
    `test_vc_character.py`. Prove a gate by inverting it and watching the
    focused harness fail.
@@ -314,7 +320,8 @@ Symptom → cause → durable rule. Open the linked handoff for detail.
 | 12-05 | `foundry-txd-union`, `mod-load-order-audit`, `foundry-panel-section`, `neons-verified`, `news-chopper-no-clothes-reset`, `ps2-bank-validator` | Union 53→3; HUD merge + cap; panel section; Neons 120/120; chopper; bank validator. |
 | 12-06–09 | `airport-fort-baxter-fix`, `airport-terminal-parts`, `airport-fort-baxter-slabs` | Union live, slabs persist; extras removal reverted; geometry dropped. |
 | 12-10 | `island-lod-double`, `drive-free-cam-toggle`, `mods-backup`, `cloud-backup-docs-index`, `final-audit` | 1 cm merge fix; switch + patch packaging; mods backup local+cloud; docs INDEX; reader-less pins (EMPIRE/GANG HUNT/1ST PERSON) fixed + guard test. |
-| 12-11 | `billie-jean-rebuild` | Appended ADF encodes inherit the stock LAME `Info` length → engine measured 55:34; rebuild as one encode with the song at the 7:32 new-game slot. |
+| 12-11 | `billie-jean-rebuild`, `weapon-bank-npc-gate` | Appended ADF encodes inherit the stock LAME `Info` length → engine measured 55:34; rebuild as one encode with the song at the 7:32 new-game slot. Bank runs only in BECOME NPC, re-grants a missing gun, and banks police loadouts (SWAT/FBI/street/Vice). |
+| 12-12 | `weapon-bank-publish-install-check` | Public push of `a21afa96`; patch re-applied and built on a fresh `miami` clone; installed build 1088; mods backup's Flash FM ADF refreshed so one rsync restores the installed tree. |
 
 Plans/specs: SWAT chase P0/P1a, crew, gang faction, NPC full-AI, body
 banking, CALL GANG, autodrive+speedlimit, player-walk, stock combat,

@@ -1,5 +1,9 @@
 # Handoff: weapon banking (worn gang skin → its gang weapon)
 
+> Superseded in part 2026-12-11: the bank now runs only inside BECOME NPC and
+> re-grants the gun when it is missing. See
+> `2026-12-11-weapon-bank-npc-gate.md` and the revised spec.
+
 Date: 2026-12-10
 Repo: `vc-mod/reVC`, branch `vcmods`, HEAD `fbe8b60a`
 Installed: yes — `scripts/install.sh` into `~/Games/VC/reVC.app` with no
